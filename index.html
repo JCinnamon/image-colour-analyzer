@@ -41,7 +41,7 @@
 @media(max-width:640px){.vom-bar,.vom-toolbar{padding-left:.9rem;padding-right:.9rem}}
 
 
-    /*__VOM_TOKENS_START__ — generated from shared/vom_shared.py, do not edit here */
+    /*__VOM_TOKENS_START__ */
 :root{
   --primary:#2c5f7a; --primary-dark:#1e4358;
   --accent:#1a9080; --accent-hover:#168070; --accent-light:#e6f4f1;
@@ -496,7 +496,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
 #projPreview{width:280px;height:210px}
 #sec360 .proj-left{flex:1 1 300px;display:flex;flex-direction:column;gap:.4rem}
 
-/*__VOM_RIBBON_START__ — generated from shared/vom_shared.py, do not edit here */
+/*__VOM_RIBBON_START__ */
 .vom-bar,.page-header .header-top{background:var(--vom-bar);color:#fff;display:flex;align-items:center;
   gap:1.25rem;padding:.5rem 1.5rem;flex-wrap:wrap;position:relative;z-index:60;flex:0 0 auto}
 .vom-wordmark,.wordmark{font-family:var(--vom-display);font-size:1.47rem;line-height:1;letter-spacing:.01em;
@@ -536,7 +536,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
 @media(max-width:640px){.vom-bar,.page-header .header-top{padding-left:.9rem;padding-right:.9rem}}
 /*__VOM_RIBBON_END__*/
 
-/*__VOM_HELP_START__ — generated from shared/vom_shared.py, do not edit here */
+/*__VOM_HELP_START__ */
 #vomHelpBack{position:fixed;inset:0;background:rgba(16,26,32,.55);z-index:900;display:none;
   align-items:center;justify-content:center;padding:1rem}
 #vomHelpBack.show{display:flex}
@@ -562,7 +562,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
   border-bottom:1px solid var(--border);vertical-align:top}
 /*__VOM_HELP_END__*/
 
-/*__VOM_DROP_START__ — generated from shared/vom_shared.py, do not edit here */
+/*__VOM_DROP_START__ */
 #vomDropOverlay{position:fixed;inset:0;z-index:880;display:none;align-items:center;
   justify-content:center;background:rgba(22,50,63,.72);backdrop-filter:blur(2px)}
 #vomDropOverlay.show{display:flex}
@@ -572,7 +572,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
 #vomDropOverlay .s{font-size:.85rem;color:var(--text-muted);margin-top:.35rem}
 /*__VOM_DROP_END__*/
 
-/*__VOM_PROJBAR_START__ — generated from shared/vom_shared.py, do not edit here */
+/*__VOM_PROJBAR_START__ */
 #vomProjBar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.34rem 1.5rem;
   background:var(--bg-white);border-bottom:1px solid var(--border);font-size:.8rem;min-height:30px;
   font-family:var(--vom-font);color:var(--text)}
@@ -1738,8 +1738,17 @@ window._geom = null;
 function _geomStemKey(name) {
   let t = String(name || '').replace(/\.[^.]+$/, '');
   t = t.replace(/^cutter_/, '');
-  t = t.replace(/_(cutout|inverse|mask|north)$/, '');
+  t = t.replace(/(?:_north)?(?:_(?:cutout|inverse|mask))?$/, '');
   return t;
+}
+// SunSync's north-aligned exports are already rotated, so their heading must not be applied again.
+function _isNorthAligned(name) {
+  return /_north(?:_(?:cutout|inverse|mask))?$/.test(String(name || '').replace(/\.[^.]+$/, ''));
+}
+// One stem can have several rows: the same filename in two folders. Keep them all.
+function _geomAdd(byStem, rec) {
+  const k = _geomStemKey(rec.filename), rows = byStem.get(k);
+  if (rows) rows.push(rec); else byStem.set(k, [rec]);
 }
 function _parseCsvLine(line) {
   const out = []; let cur = '', q = false;
@@ -1770,7 +1779,7 @@ function parseGeometryCsv(text) {
     const rec = { filename: f[iName], yaw: num(cols.yaw), yawSource: cols.src >= 0 ? f[cols.src] : '', dataset: cols.ds >= 0 ? f[cols.ds] : '',
                   status: cols.stat >= 0 ? f[cols.stat] : '', solarEl: num(cols.sel), solarAz: num(cols.saz),
                   airMass: num(cols.am), resid: num(cols.res), conf: num(cols.conf) };
-    byStem.set(_geomStemKey(rec.filename), rec);
+    _geomAdd(byStem, rec);
   }
   return byStem.size ? byStem : null;
 }
@@ -1782,7 +1791,7 @@ function parseGeometryJson(text) {
   for (const r of arr) {
     const nm = r.filename || r.filename_stem; if (!nm) continue;
     const num = v => (v === '' || v == null || !isFinite(+v)) ? null : +v;
-    byStem.set(_geomStemKey(nm), { filename: nm, yaw: num(r.yaw_offset_deg), yawSource: r.yaw_source || '', dataset: r.dataset || '',
+    _geomAdd(byStem, { filename: nm, yaw: num(r.yaw_offset_deg), yawSource: r.yaw_source || '', dataset: r.dataset || '',
       status: r.registration_status || '', solarEl: num(r.solar_elevation_deg), solarAz: num(r.solar_azimuth_deg),
       airMass: num(r.air_mass), resid: num(r.elev_residual_deg), conf: num(r.yaw_confidence) });
   }
@@ -1796,7 +1805,7 @@ async function loadGeometrySidecar(input) {
     const byStem = /\.json$/i.test(file.name) ? parseGeometryJson(text) : parseGeometryCsv(text);
     if (!byStem) throw new Error('no usable rows — expected a SunSync 360 geometry CSV or JSON with a filename column');
     window._geom = { byStem, name: file.name };
-    log(`Geometry sidecar: ${byStem.size} frame(s) from ${file.name}`);
+    log(`Geometry sidecar: ${_geomRowCount()} frame(s) from ${file.name}`);
     reportGeometryJoin();
   } catch (e) {
     window._geom = null;
@@ -1808,28 +1817,70 @@ function clearGeometrySidecar() {
   const el = document.getElementById('geomFile'); if (el) el.value = '';
   document.getElementById('geomStatus').textContent = '';
 }
-function geomFor(filename) {
+function _geomRowCount() {
+  let n = 0; window._geom.byStem.forEach(rows => { n += rows.length; });
+  return n;
+}
+function _fileFolder(file) {
+  const rel = (file && (file._relPath || file.webkitRelativePath)) || '';
+  const cut = rel.lastIndexOf('/');
+  return cut >= 0 ? rel.slice(0, cut) : '';
+}
+function _sameFolder(folder, dataset) {
+  if (!folder || !dataset) return false;
+  return folder === dataset || folder.endsWith('/' + dataset) || dataset.endsWith('/' + folder);
+}
+// True when another queued image has this exact name but is a different file.
+function _nameRepeatedInQueue(file) {
+  return typeof queuedFiles !== 'undefined' && queuedFiles.some(f => f !== file && f.name === file.name
+    && (f.size !== file.size || f.lastModified !== file.lastModified));
+}
+/* Find this image's row. A filename can appear in more than one folder, and a wrong
+   heading looks exactly like a right one, so when the rows cannot be told apart the
+   image gets no heading at all (status 'ambiguous') rather than a guess. */
+function geomFor(filename, file) {
   if (!window._geom) return null;
-  return window._geom.byStem.get(_geomStemKey(filename)) || null;
+  const rows = window._geom.byStem.get(_geomStemKey(filename));
+  if (!rows) return null;
+  const folder = _fileFolder(file);
+  const inFolder = folder ? rows.filter(r => _sameFolder(folder, r.dataset)) : [];
+  let cand = inFolder.length ? inFolder : rows;
+  const exact = cand.filter(r => r.filename === filename);
+  if (exact.length) cand = exact;
+  const repeated = !!file && _nameRepeatedInQueue(file);
+  if (repeated && !inFolder.length) {
+    // Two images, one name: this one's folder has no row, so the row is not for this image.
+    if (folder && rows.every(r => r.dataset)) return null;
+  } else {
+    const same = cand.every(r => r.yaw === cand[0].yaw && r.status === cand[0].status && r.solarAz === cand[0].solarAz);
+    if (same) return cand[0];
+  }
+  return { filename, yaw: null, yawSource: '', dataset: '', status: 'ambiguous', solarEl: null, solarAz: null, airMass: null, resid: null, conf: null };
 }
 // Report the join the way runCompare() does — a sidecar that silently matches
 // nothing is the failure mode worth shouting about.
-function reportGeometryJoin(queuedNames) {
+function reportGeometryJoin() {
   const el = document.getElementById('geomStatus'); if (!el) return;
   if (!window._geom) { el.textContent = ''; return; }
-  const names = queuedNames || (typeof queuedFiles !== 'undefined' ? queuedFiles.map(f => f.name) : []);
-  const total = window._geom.byStem.size;
-  if (!names.length) { el.innerHTML = `<b>${total}</b> frame(s) loaded from ${escapeHtml(window._geom.name)}. Queue some images to see how many match.`; return; }
-  let matched = 0; const missing = [];
+  const files = typeof queuedFiles !== 'undefined' ? queuedFiles : [];
+  const total = _geomRowCount();
+  if (!files.length) { el.innerHTML = `<b>${total}</b> frame(s) loaded from ${escapeHtml(window._geom.name)}. Queue some images to see how many match.`; return; }
+  let matched = 0, unclear = 0; const missing = [], reg = [];
   const seen = new Set();
-  for (const n of names) { const k = _geomStemKey(n); seen.add(k); if (window._geom.byStem.has(k)) matched++; else missing.push(n); }
-  let onlySidecar = 0; window._geom.byStem.forEach((_, k) => { if (!seen.has(k)) onlySidecar++; });
-  const pct = names.length ? Math.round(100 * matched / names.length) : 0;
-  let msg = `<b>${matched}/${names.length}</b> queued image(s) matched to the sidecar (${pct}%)`;
+  for (const f of files) {
+    const g = geomFor(f.name, f);
+    seen.add(_geomStemKey(f.name));
+    if (!g) { missing.push(f.name); continue; }
+    if (g.status === 'ambiguous') { unclear++; continue; }
+    matched++;
+    if (g.status && g.status !== 'accepted') reg.push(g.status);
+  }
+  let onlySidecar = 0; window._geom.byStem.forEach((rows, k) => { if (!seen.has(k)) onlySidecar += rows.length; });
+  const pct = Math.round(100 * matched / files.length);
+  let msg = `<b>${matched}/${files.length}</b> queued image(s) matched to the sidecar (${pct}%)`;
   if (missing.length) msg += ` · ${missing.length} with no geometry row`;
   if (onlySidecar) msg += ` · ${onlySidecar} sidecar row(s) with no image here`;
-  const reg = [];
-  window._geom.byStem.forEach(r => { if (seen.has(_geomStemKey(r.filename)) && r.status && r.status !== 'accepted') reg.push(r.status); });
+  if (unclear) msg += ` · <span style="color:var(--warning-border)">${unclear} image(s) have a filename used in more than one folder, so they get no heading. Add them as a folder, or give them different names</span>`;
   if (reg.length) msg += ` · <span style="color:var(--warning-border)">${reg.length} matched frame(s) are not registered (${[...new Set(reg)].join(', ')}) — their azimuth stays unregistered</span>`;
   el.innerHTML = pct < 50
     ? `<span style="color:var(--danger)">${msg}. Check that these are the same files SunSync registered.</span>`
@@ -1844,7 +1895,7 @@ function reportGeometryJoin(queuedNames) {
    scat — {top, bottom, sunEl, sunAz, bin}: bins every pixel by its angular distance from
    the sun instead of by where it happens to sit in the frame. */
 function computeSpatial(pixels, coords, w, h, kmLabels, clusters, gridX, gridY, nAnalyzed, channels, weights, wrapX, azOffDeg, scat) {
-  const useAz = wrapX && azOffDeg != null && isFinite(azOffDeg) && azOffDeg !== 0;
+  const useAz = wrapX && azOffDeg != null && isFinite(azOffDeg);
   const azShift = useAz ? (azOffDeg / 360) * w : 0;
   const D2R = Math.PI / 180;
   const SNB = (scat && scat.bin > 0) ? scat.bin : 15;
@@ -2075,23 +2126,27 @@ function analyzePixels(rgba, w, h, opts) {
   }
 
   if (hasAlpha && transparencyBg === 'none') {
-    // Keep only opaque pixels (alpha > 128) — matches the Python script
-    const tmp = new Uint8Array(nAll * 3);
-    coords = includePixel ? new Int32Array(nAll * 2) : null;
+    // Keep only opaque pixels (alpha > 128) — matches the Python script.
+    // Positions are always kept here: once pixels are removed, a pixel's place in
+    // the list no longer tells you where it sat in the image, and the weights,
+    // spatial grid and azimuth all depend on where it sat.
+    let kept = 0;
+    for (let i = 0; i < nAll; i++) if (rgba[i * 4 + 3] > 128) kept++;
+    const tmp = new Uint8Array(kept * 3);
+    coords = (w < 65536 && h < 65536) ? new Uint16Array(kept * 2) : new Int32Array(kept * 2);
     let j = 0;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = y * w + x;
         if (rgba[i * 4 + 3] > 128) {
           tmp[j * 3] = rgba[i * 4]; tmp[j * 3 + 1] = rgba[i * 4 + 1]; tmp[j * 3 + 2] = rgba[i * 4 + 2];
-          if (coords) { coords[j * 2] = x; coords[j * 2 + 1] = y; }
+          coords[j * 2] = x; coords[j * 2 + 1] = y;
           j++;
         }
       }
     }
     opaqueCount = j;
-    pixels = tmp.subarray(0, j * 3);
-    if (coords) coords = coords.subarray(0, j * 2);
+    pixels = tmp;
   } else {
     // Composite onto background (or plain RGB copy)
     const bg = bgColors[transparencyBg] || bgColors.white;
@@ -2642,20 +2697,25 @@ async function analyzeImages() {
         rgba = reprojectRGBA(rgba, w, h, opts.inputProjection, opts.convert, dw, dh); w = dw; h = dh;
       }
       const _fname = src.kind === 'file' ? src.file.name : (new URL(src.url).pathname.split('/').pop() || src.url);
-      const _g = geomFor(_fname);
+      const _g = geomFor(_fname, src.kind === 'file' ? src.file : null);
       const _applyAz = (document.getElementById('geomApplyAz') || {}).checked;
       const _wantScat = (document.getElementById('geomScat') || {}).checked;
       const _scatBin = parseFloat((document.getElementById('geomScatBin') || {}).value) || 15;
       // Only registered frames get a heading. An unregistered or gated frame keeps its raw
       // axis rather than borrowing someone else's heading — the wrong number would be silent.
       const _reg = _g && _g.yaw != null && (!_g.status || _g.status === 'accepted');
+      // SunSync's *_north files already have the heading applied. Their row belongs to the
+      // original frame, so applying its yaw again would turn them a second time.
+      const _alreadyNorth = _reg && _isNorthAligned(_fname) && !_isNorthAligned(_g.filename);
       const _opts = Object.assign({}, opts, {
-        azOffDeg: (_applyAz && _reg) ? _g.yaw : null,
+        azOffDeg: (_applyAz && _reg) ? (_alreadyNorth ? 0 : _g.yaw) : null,
         scat: (_wantScat && _reg && _g.solarEl != null && _g.solarAz != null && opts.projection && opts.projection.type === 'equirect')
           ? { top: opts.projection.top, bottom: opts.projection.bottom, sunEl: _g.solarEl, sunAz: _g.solarAz, bin: _scatBin }
           : null
       });
-      if (_g && !_reg) log(`  · geometry row found but not registered (${_g.status || 'no yaw'}) — azimuth left unregistered`);
+      if (_g && _g.status === 'ambiguous') log('  · this filename is in more than one folder, so its heading is unclear — azimuth left unregistered');
+      else if (_g && !_reg) log(`  · geometry row found but not registered (${_g.status || 'no yaw'}) — azimuth left unregistered`);
+      else if (_alreadyNorth && _applyAz) log('  · already north-aligned — no further rotation applied');
       else if (_g && _applyAz) log(`  · registered: yaw ${(_g.yaw > 0 ? '+' : '') + _g.yaw.toFixed(2)}° (${_g.yawSource || 'sidecar'})`);
       const result = analyzePixels(rgba, w, h, _opts);
       if (result.error) throw new Error(result.error);
@@ -2670,7 +2730,8 @@ async function analyzeImages() {
         pixelRows: result.pixelRows, spatial: result.spatial, quant: result.quant, thumbUrl, label: src.label,
         projLabel: opts.mode === '360' ? `${(opts.convert || opts.inputProjection || {}).type || ''} · ${opts.spatialMode}${opts.convert ? ' (converted)' : ''}` : 'standard',
         proj: opts.projection || { type: 'none' },
-        geom: _g || null, azOffset: _opts.azOffDeg,
+        geom: _alreadyNorth ? Object.assign({}, _g, { yawSource: 'north-aligned file (' + (_g.yawSource || 'sidecar') + ')' }) : (_g || null),
+        azOffset: _opts.azOffDeg,
       };
       window._results.push(record);
       cards.push({ ok: true, record });
@@ -5697,7 +5758,7 @@ function downloadQuantizedImage(fmt) {
 </div></div>
 
 <script>
-/*__VOM_HELPJS_START__ — generated from shared/vom_shared.py, do not edit here */
+/*__VOM_HELPJS_START__ */
 /* Escape closes, a backdrop click closes, the X closes. Bound at the window so
    it works before focus has landed anywhere — the Manager had a bug where the
    modal's own keydown handler only fired once focus moved inside, and Escape
@@ -5716,7 +5777,7 @@ document.addEventListener('click',function(e){
 </script>
 
 <script>
-/*__VOM_DROPJS_START__ — generated from shared/vom_shared.py, do not edit here */
+/*__VOM_DROPJS_START__ */
 /* A dropped FOLDER arrives as a directory entry, not as its files. */
 async function vomFilesFromDrop(dt){
   if(!dt) return [];
@@ -5853,7 +5914,7 @@ vomWireDrop({
 </script>
 
 <script>
-/*__VOM_PROJECTJS_START__ — generated from shared/vom_shared.py, do not edit here */
+/*__VOM_PROJECTJS_START__ */
 var VOM_DB_NAME='vom-suite', VOM_DB_VERSION=3;
 var _vomDb=null;
 
@@ -6851,7 +6912,7 @@ async function vomOpenOutput(p,handle,o){
 </script>
 
 <script>
-/*__VOM_PROJBARJS_START__ — generated from shared/vom_shared.py, do not edit here */
+/*__VOM_PROJBARJS_START__ */
 /* State a tool needs to know about the open project, and one call to send it
    an output. Every tool keeps its own download button untouched: a project
    that silently took over where files went would be worse than one that never
