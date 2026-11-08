@@ -111,6 +111,8 @@ A typical research sequence runs Image Cutter → Batch Image Analyzer → Image
 - Metrics describe apparent colour as recorded, not radiometrically calibrated values.
 - **Cut-outs** keep each pixel's real position, so grids, azimuth and 360° weights stay correct when transparent pixels are left out.
 - **SunSync geometry files** are matched by filename. If a filename is used in more than one folder, the folder decides which row applies, so add images as a folder. If that still can't settle it, the image gets no heading and its status reads `ambiguous`.
+- **Data check** in Standard mode speaks up only about images of different sizes, and offers 360° mode for 2:1 images. The full check opens in 360° mode.
+- **Pixel-level table:** an estimate of its size appears before you run. Treat it as a guide.
 - **North-aligned images** (`*_north` files from SunSync 360) are already rotated, so no further heading is applied to them.
 - In polar mode the innermost rings are genuinely coarser in azimuth (angular detail near the centre is unresolved by design) — the wedge count scales with radius to avoid empty cells.
 - Converting between projections resamples pixels (bilinear); prefer *native + matched weighting* to preserve resolution, or *convert-first to Lambert equal-area* when you want unbiased naive statistics. Local Moran's I in the composite grid is a rook-neighbour LISA on the mean field (a local-association estimate, not a p-valued hotspot test).

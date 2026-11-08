@@ -833,7 +833,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
 
       <div class="field">
         <label for="precision">Analysis resolution</label>
-        <select id="precision">
+        <select id="precision" onchange="updatePixelEstimate()">
           <option value="50">Very Low (50px) — Fastest</option>
           <option value="75">Low (75px) — Fast</option>
           <option value="100" selected>Medium (100px) — Balanced</option>
@@ -935,8 +935,9 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
           <summary style="cursor:pointer;font-weight:600">Pixel-level table</summary>
           <div style="margin-top:.55rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <label style="min-width:230px;margin:0"><input type="checkbox" id="includePixel" onchange="toggleOpt()"> Pixel-level table (large!)</label>
-            <input type="number" id="pixelStep" value="1" min="1" max="200" step="1" disabled style="width:64px">
+            <input type="number" id="pixelStep" value="1" min="1" max="200" step="1" disabled style="width:64px" oninput="updatePixelEstimate()">
             <span class="hint" style="margin:0">keep ~1-in-N analyzed pixels, seeded random sample (caps file size, avoids striding artifacts)</span>
+            <div class="hint" id="pixelEstimate" style="margin:.25rem 0 0;flex-basis:100%" aria-live="polite"></div>
           </div>
         </details>
 
@@ -1735,9 +1736,16 @@ function cellChanVal(o, ch) {
 // sun's own position. Joined on filename stem, the same key runCompare()
 // uses, so cut-outs renamed by Image Cutter still line up.
 window._geom = null;
+// Cutter names files project__original_cutout.png. Files from before that used
+// a single underscore, and only the default project name can be recognised in those.
+function _stripCutterPrefix(stem) {
+  const cut = stem.indexOf('__');
+  if (cut >= 0 && cut + 2 < stem.length) return stem.slice(cut + 2);
+  return stem.replace(/^cutter_/, '');
+}
 function _geomStemKey(name) {
   let t = String(name || '').replace(/\.[^.]+$/, '');
-  t = t.replace(/^cutter_/, '');
+  t = _stripCutterPrefix(t);
   t = t.replace(/(?:_north)?(?:_(?:cutout|inverse|mask))?$/, '');
   return t;
 }
@@ -2373,7 +2381,7 @@ function _pfAlphaBand(bmp) {
 async function runPreflight() {
   const el = document.getElementById('preflight');
   if (!el) return;
-  if (!queuedFiles.length) { el.innerHTML = ''; _pfState = null; return; }
+  if (!queuedFiles.length) { el.innerHTML = ''; _pfState = null; _pfOpenedSig = null; updatePixelEstimate(); return; }
   el.innerHTML = '<div style="font-size:.72rem;color:#6b7a8d;padding:.4rem 0">Checking imagery…</div>';
   const step = Math.max(1, Math.floor(queuedFiles.length / 12));
   const sample = queuedFiles.filter((_, i) => i % step === 0).slice(0, 12);
@@ -2397,12 +2405,51 @@ async function runPreflight() {
   const lo = Math.min(...los), hi = Math.max(...his);
   const spread = Math.max(Math.max(...los) - Math.min(...los), Math.max(...his) - Math.min(...his));
   const uniqueCoords = new Set(coords).size;
-  const prev = _pfState;
   _pfState = { n: queuedFiles.length, sampled: sample.length, sameDim, dims: dims[0], shape, lo, hi, spread, withAlpha, uniqueCoords, hasGps: coords.length > 0 };
-  el.innerHTML = _pfHtml(_pfState);
+  updatePixelEstimate();
+  _pfRender();
+}
+/* Most of the Data check is about 360° imagery, so ordinary photos in Standard mode
+   only hear about real problems. The full check opens on switching to 360° mode. */
+let _pfOpenedSig = null;
+function _pfRender() {
+  const el = document.getElementById('preflight'), p = _pfState;
+  if (!el || !p) return;
+  if (imageryMode() !== '360') { el.innerHTML = _pfStandardHtml(p); return; }
+  el.innerHTML = _pfHtml(p);
   // open once per distinct set of imagery, not on every file added
-  const sig = [_pfState.dims.join('x'), _pfState.shape, Math.round(_pfState.lo * 100), Math.round(_pfState.hi * 100), _pfState.uniqueCoords].join('|');
-  if (sig !== (prev && prev._sig)) { _pfState._sig = sig; openPreflight(); } else { _pfState._sig = sig; }
+  const sig = [p.dims.join('x'), p.shape, Math.round(p.lo * 100), Math.round(p.hi * 100), p.uniqueCoords].join('|');
+  if (sig !== _pfOpenedSig) { _pfOpenedSig = sig; openPreflight(); }
+}
+function _pfStandardHtml(p) {
+  const box = inner => `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;border:1px solid #dde8ed;border-radius:6px;padding:.45rem .7rem;margin:.5rem 0;background:#fafcfd;font-size:.75rem">${inner}</div>`;
+  let html = '';
+  if (!p.sameDim) html += box('<span style="flex:1 1 200px;color:#7a5500"><b>Images differ in size.</b> Results for each image are fine, but dataset grids and composites won’t line up.</span>');
+  if (p.shape === 'equirect') html += box(`<span style="flex:1 1 200px;color:#54626f">These images are 2:1 (${p.dims[0]}×${p.dims[1]}). If they are 360° images, switch to 360° mode.</span><button class="btn btn-outline btn-sm" style="font-size:.7rem" onclick="pfSwitchTo360()">Use 360° mode</button>`);
+  return html;
+}
+function pfSwitchTo360() {
+  const m = document.getElementById('imageryMode');
+  if (m) { m.value = '360'; m.dispatchEvent(new Event('change')); }
+}
+/* Shown before the run, because the table can be too big for a low-memory laptop.
+   Per row: about 125 bytes of CSV and 275 bytes of memory, measured at Ultra. */
+function updatePixelEstimate() {
+  const el = document.getElementById('pixelEstimate'); if (!el) return;
+  const on = (document.getElementById('includePixel') || {}).checked;
+  const n = typeof queuedFiles !== 'undefined' ? queuedFiles.length : 0;
+  if (!on || !n) { el.textContent = ''; return; }
+  const prec = parseInt(document.getElementById('precision').value, 10) || 100;
+  const step = Math.max(1, parseInt(document.getElementById('pixelStep').value, 10) || 1);
+  const d = _pfState && _pfState.dims;
+  const each = d ? Math.round(prec * prec * Math.min(d[0], d[1]) / Math.max(d[0], d[1])) : prec * prec;
+  const rows = n * each / step;
+  const size = b => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB';
+  const count = rows >= 1e6 ? (rows / 1e6).toFixed(1) + ' million' : Math.round(rows).toLocaleString();
+  const big = rows > 2e6;
+  el.style.color = big ? 'var(--danger)' : '';
+  el.textContent = `Estimate: about ${count} rows, a CSV of about ${size(rows * 125)}, and about ${size(rows * 275)} of memory.`
+    + (big ? ' This may be too much for an 8 GB laptop. Raise N, lower the precision, or use fewer images.' : '');
 }
 function _pfDeg(f) {
   const t = parseFloat((document.getElementById('projTop') || {}).value), b = parseFloat((document.getElementById('projBottom') || {}).value);
@@ -2643,15 +2690,14 @@ async function analyzeImages() {
     opts.mode = plan.mode; opts.inputProjection = plan.projection; opts.convert = plan.convert;
     opts.spatialMode = plan.spatialMode; opts.projection = plan.convert || plan.projection; }
 
-  if (opts.includePixel && sources.length * opts.precision * opts.precision > 2_000_000) {
-    log('⚠ Pixel-level table will be large — consider lower precision or fewer images.');
-  }
-
   const analyzeBtn = document.getElementById('analyzeBtn');
   const debugToggle = document.getElementById('debugToggle');
   analyzeBtn.disabled = true;
   document.getElementById('results').innerHTML = '';
   document.getElementById('debug').textContent = '';
+  if (opts.includePixel && sources.length * opts.precision * opts.precision / opts.pixelStep > 2_000_000) {
+    log('⚠ Pixel-level table will be large — consider a larger N, lower precision or fewer images.');
+  }
   window._results = [];
   window._paletteData = {};
 
@@ -2755,12 +2801,12 @@ async function analyzeImages() {
 }
 
 // ── Compare two sets (ΔE2000) ──────────────────────────────────────
-// Matches by filename stem (strips extension and a leading 'cutter_' / trailing
+// Matches by filename stem (strips extension and Image Cutter's leading project name / trailing
 // '_cutout' as Image Cutter names them) so a WB-pair or condition-pair exported
 // with the tool's own naming lines up without manual renaming.
 function _cmpStemKey(name) {
   let s = name.replace(/\.[^.]+$/, '');
-  s = s.replace(/^cutter_/, '');
+  s = _stripCutterPrefix(s);
   s = s.replace(/_(cutout|inverse|mask)$/, '');
   return s;
 }
@@ -5281,6 +5327,7 @@ function toggleOpt() {
   const p = document.getElementById('includePixel'), ps = document.getElementById('pixelStep');
   const s = document.getElementById('includeSpatial');
   if (ps) ps.disabled = !(p && p.checked);
+  updatePixelEstimate();
   const on = !!(s && s.checked), lock = document.getElementById('lockRatio');
   const gx = document.getElementById('gridX'), gy = document.getElementById('gridY');
   if (gx) gx.disabled = !on;
@@ -5338,6 +5385,7 @@ function updateModeUI() {
   if (sec) { sec.style.display = on ? '' : 'none'; if (on) sec.open = true; }
   updateProjUI();
   updateProjPreview();
+  _pfRender();
 }
 function updateProjUI() {
   const t = (document.getElementById('projType') || {}).value;
