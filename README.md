@@ -4,7 +4,7 @@ A browser-based tool for measuring colour across a whole set of images at once. 
 
 **[Live demo →](https://www.jonathancinnamon.com/image-colour-analyzer/)**
 
-Part of [Vis-O-Matic](https://www.jonathancinnamon.com/vis-o-matic/), alongside [Image Cutter](https://www.jonathancinnamon.com/image-cutter/) and [Image Visualizer](https://www.jonathancinnamon.com/image-colour-visualizer/).
+Part of [Vis-O-Matic](https://www.jonathancinnamon.com/vis-o-matic/), alongside [Image Cutter](https://www.jonathancinnamon.com/image-cutter/) and [Image Colour Visualizer](https://www.jonathancinnamon.com/image-colour-visualizer/).
 
 ---
 
@@ -99,7 +99,7 @@ Options are grouped into collapsible panels (Columns, Histogram table, Spatial s
 4. Click **Analyse Images**.
 5. In the **Data** tab, use the CSV download buttons and read the summary-statistics tables; in the **Visualization** tab, open the dataset composites and each result's **Visualizations** dropdown to view and download per-image PNGs.
 
-A typical research sequence runs Image Cutter → Batch Image Analyzer → Image Visualizer, handing folders of cut-outs and CSVs from one tool to the next; each tool also works on its own.
+A typical research sequence runs Image Cutter → Batch Image Analyzer → Image Colour Visualizer, handing folders of cut-outs and CSVs from one tool to the next; each tool also works on its own.
 
 ---
 
