@@ -216,8 +216,6 @@
     /* ── Buttons ─────────────────────────────────────────────── */
     .btn {
       display: inline-flex;
-      font-family: var(--vom-display);
-      font-size: 0.95rem;
       align-items: center;
       gap: 5px;
       padding: 0.5rem 1rem;
@@ -666,14 +664,99 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
 #vomSplitMenu button.cur{font-weight:600}
 #vomSplitMenu button span{display:block;font-size:.72rem;color:var(--text-muted);margin-top:.1rem}
 /*__VOM_PROJBAR_END__*/
-.basic-bar{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;padding:.45rem .7rem;margin-bottom:.7rem;border:1px solid var(--accent);border-radius:8px;background:var(--accent-light)}
+/* ── Basic / Full modes ─────────────────────────────────────── */
 body.basic .adv-opt{display:none !important}
 body:not(.basic) .basic-only{display:none !important}
-.vc-link{font-size:.8rem;margin-top:.45rem}
+body.nomode .page-body > :not(#modeChooser){display:none !important}
+body:not(.nomode) #modeChooser{display:none}
+body.nomode .mode-seg{display:none}
+.mode-chooser{max-width:780px;margin:1.6rem auto;padding:1.3rem 1.4rem}
+.mc-opts{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.mc-card{display:flex;flex-direction:column;gap:.3rem;text-align:left;padding:1rem 1.1rem;border:1px solid var(--border);
+  border-radius:var(--radius);background:var(--bg-white);cursor:pointer;color:var(--text);transition:border-color .15s,background .15s}
+.mc-card:hover,.mc-card:focus-visible{border-color:var(--accent);background:var(--accent-light);outline:none}
+.mc-name{font-family:var(--vom-display);font-size:1.3rem;color:var(--primary-dark)}
+.mc-tag{font-size:.7rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.mc-desc{font-size:.84rem;color:var(--text-muted);line-height:1.45}
+.mc-note{font-size:.78rem;color:var(--text-muted);margin-top:.85rem}
+@media(max-width:640px){.mc-opts{grid-template-columns:1fr}}
+.mode-seg{display:inline-flex;border:1px solid rgba(255,255,255,.28);border-radius:var(--radius);overflow:hidden}
+.mode-seg button{font-family:var(--vom-font);font-size:.78rem;color:rgba(255,255,255,.8);background:transparent;border:0;
+  padding:.22rem .7rem;cursor:pointer}
+.mode-seg button+button{border-left:1px solid rgba(255,255,255,.28)}
+.mode-seg button:hover{background:rgba(255,255,255,.14);color:#fff}
+.mode-seg button.on{background:#fff;color:var(--primary-dark);font-weight:600}
+
+/* ── Setup: images beside configuration, options as a grid of small panels ── */
+button,input,select,textarea{font-family:inherit}
+a{color:var(--accent)}
+.setup{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2.1fr);gap:.9rem;align-items:start}
+@media(max-width:980px){.setup{grid-template-columns:1fr}}
+.cfg-title{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.cfg-presets{margin-left:auto;display:inline-flex;align-items:center;gap:.3rem;font-family:var(--font)}
+.setup-config{container-type:inline-size}
+.opt-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:.6rem}
+@container (max-width:780px){.opt-grid{grid-template-columns:1fr 1fr}}
+@container (max-width:500px){.opt-grid{grid-template-columns:1fr}}
+.stats-row select{width:auto}
+.opt{border:1px solid var(--border);border-radius:var(--radius);padding:.55rem .7rem .6rem;background:#fbfdfe;min-width:0}
+.opt-wide{grid-column:1/-1}
+.opt-h{display:flex;align-items:center;gap:.4rem;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--primary);margin-bottom:.4rem}
+.opt-h .tip{order:1}
+.opt-h .allbox{order:2;margin-left:auto;display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0;
+  font-weight:500;font-size:.76rem;color:var(--text-muted);cursor:pointer}
+.opt-sub{font-size:.76rem;color:var(--text-muted)}
+.fld{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:.45rem;margin-bottom:.35rem}
+.fld label{font-size:.82rem;color:var(--text)}
+.fld select{padding:.3rem .45rem;font-size:.82rem}
+.chk{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .85rem}
+.chk label{display:inline-flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer;white-space:nowrap;color:var(--text)}
+.chk label.opt-on{font-weight:600}
+.chk label:has(input:disabled){color:var(--text-muted)}
+input[type=number]{padding:.2rem .4rem;border:1px solid var(--border);border-radius:var(--radius);font-size:.8rem;
+  color:var(--text);background:var(--bg-white)}
+input[type=number]:focus{border-color:var(--accent);outline:none}
+input[type=number]:disabled,select:disabled{opacity:.55}
+/* ⓘ tips: the explanations live here and in the Guide, not as text on the page */
+.tip{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;
+  border:1px solid #9aa7b5;color:#7b8898;font:italic 600 10px/1 Georgia,serif;cursor:help;position:relative;
+  flex:0 0 auto;text-transform:none;letter-spacing:0;user-select:none}
+.tip:hover,.tip:focus{border-color:var(--accent);color:var(--accent);outline:none}
+.tip:hover::after,.tip:focus::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;
+  transform:translateX(-50%);width:max-content;max-width:270px;padding:.45rem .6rem;background:var(--primary-dark);
+  color:#fff;font:normal 400 .76rem/1.45 var(--font);border-radius:var(--radius);box-shadow:0 6px 18px rgba(0,0,0,.2);
+  z-index:200;white-space:normal;text-align:left;pointer-events:none}
+.fld .tip:hover::after,.fld .tip:focus::after,.tip.tip-l:hover::after,.tip.tip-l:focus::after{left:auto;right:-6px;transform:none}
+.dz-actions{display:flex;justify-content:center;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.6rem 0 .4rem}
+.url-box{margin-top:.6rem}
+.url-box summary{font-size:.8rem;color:var(--accent);cursor:pointer;list-style:none;width:max-content}
+.url-box summary::-webkit-details-marker{display:none}
+.url-box summary::before{content:'+ '}
+.url-box[open] summary::before{content:'\2212 '}
+.url-box textarea{margin-top:.4rem}
+
+/* ── One button system ── */
+.btn{font-family:var(--font);font-size:.84rem;font-weight:500;line-height:1.25;border:1px solid transparent}
+.btn-primary{border-color:var(--accent)}
+.btn-outline{border-color:var(--accent)}
+.btn-outline:disabled{opacity:.45;cursor:not-allowed}
+.btn-sm{padding:.3rem .7rem;font-size:.8rem}
+.btn-xs{padding:.12rem .5rem;font-size:.74rem}
+.actions{border-top:1px solid var(--border);padding-top:.75rem;margin-top:.8rem}
+.card-title{font-size:1.05rem}
+.card-title-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.card-title-row .right{margin-left:auto;display:flex;gap:.4rem;font-family:var(--font)}
+.tabbtn{font-family:var(--font)}
+.seg-btn,.hist-btn,.chk-chip{font-family:var(--font)}
+.ctl-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.55rem;flex-wrap:wrap}
+#dsctl,#dsctl label,#dsctl select,#dsctl span,.viz-ctl,.viz-ctl label,.viz-ctl select,.viz-ctl span{font-size:.78rem !important}
 </style>
   <script data-goatcounter="https://jcinnamon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
+<script>/* pick the mode class before first paint, so a returning visitor never sees the chooser flash */
+try{var _m=localStorage.getItem('bia-mode');document.body.className=_m?(_m==='basic'?'basic':''):'nomode';}catch(e){document.body.className='nomode';}</script>
 
 <div class="vom-bar">
   <a class="vom-wordmark" href="https://www.jonathancinnamon.com/vis-o-matic/" title="Vis-O-Matic — all three tools">Vis-O-Matic</a>
@@ -693,58 +776,243 @@ body:not(.basic) .basic-only{display:none !important}
 <div class="vom-toolbar">
   <h1>Batch Image Analyzer</h1>
   <p>Analyze and visualize the colour properties of image datasets</p>
-  <span class="tb-right"><button type="button" class="vom-help-btn" onclick="vomHelpOpen()" title="How this tool works">? Guide</button></span>
+  <span class="tb-right"><span class="mode-seg" role="group" aria-label="Mode"><button type="button" data-mode="basic" onclick="chooseMode('basic')" title="Basic mode: the main choices only">Basic</button><button type="button" data-mode="full" onclick="chooseMode('full')" title="Full mode: every option">Full</button></span><button type="button" class="vom-help-btn" onclick="vomHelpOpen()" title="How this tool works">? Guide</button></span>
 </div>
 
 
 <div id="vomProjBar" class="empty"></div>
 <div class="page-body">
 
-  <!-- Quick start (always visible) + full instructions (collapsible) -->
-  <div class="info-box">
-    <strong>Quick start:</strong> 1&nbsp;·&nbsp;Drop in images or a folder. 2&nbsp;·&nbsp;Review the <b>data check</b> suggestions and set Configuration preferences. 3&nbsp;·&nbsp;<b>Analyze Images</b>, then read the <b>Data</b> tab for CSVs and dataset statistics, and the <b>Visualization</b> tab for dataset- and image-level visualizations.
+  <!-- Mode chooser: shown until Basic or Full has been picked once in this browser -->
+  <div id="modeChooser" class="card mode-chooser">
+    <div class="card-title">Choose a mode to start</div>
+    <div class="mc-opts">
+      <button type="button" class="mc-card" onclick="chooseMode('basic')">
+        <span class="mc-name">Basic</span>
+        <span class="mc-tag">Recommended for GEOG 257</span>
+        <span class="mc-desc">The main choices only: clusters, RGB / HSV / hex, statistics, three scene metrics and five image views.</span>
+      </button>
+      <button type="button" class="mc-card" onclick="chooseMode('full')">
+        <span class="mc-name">Full</span>
+        <span class="mc-tag">Every option</span>
+        <span class="mc-desc">Adds LAB / LCH, more scene metrics, histogram and pixel tables, spatial structure, 360° imagery and set comparison.</span>
+      </button>
+    </div>
+    <div class="mc-note">You can switch later with the Basic | Full switch at the top right.</div>
   </div>
+
+  <div class="setup">
   <!-- Input -->
-  <div class="card">
+  <div class="card setup-images">
     <div class="card-title">Images</div>
 
     <div class="drop-zone" id="dropZone">
-      <div><b>Drop images here</b>, or click to browse — or <a href="#" id="pickFolder" onclick="event.stopPropagation()">select a whole folder</a></div>
+      <div><b>Drop images here</b> or click to browse</div>
+      <div class="dz-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="pickFolder">Select a folder</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation();openVisualCoderLibrary()">From Visual Coder</button>
+        <span class="tip" tabindex="0" onclick="event.stopPropagation()" data-tip="From Visual Coder adds the images in your Visual Coder library, if you used Visual Coder in this browser. Videos are skipped.">i</span>
+      </div>
       <div class="sub">JPG, PNG, WebP, GIF, BMP · nothing leaves your computer</div>
     </div>
     <input type="file" id="fileInput" multiple accept="image/*" style="display:none">
     <input type="file" id="folderInput" webkitdirectory style="display:none">
-    <div class="vc-link"><a href="#" onclick="event.preventDefault();openVisualCoderLibrary()">Open your Visual Coder library</a> <span class="hint" style="margin:0">— adds the images you loaded in <a href="https://www.jonathancinnamon.com/visual-coder/" target="_blank" rel="noopener">Visual Coder</a> in this browser (videos are skipped)</span></div>
     <div class="file-pill-row" id="filePills"></div>
     <div id="preflight"></div>
     <div id="pfModal"></div>
 
-    <div class="field" style="margin-top:0.8rem">
-      <label for="imageUrl">Image URLs (optional, one per line)</label>
-      <textarea id="imageUrl" rows="3"
+    <details class="url-box adv-opt">
+      <summary>Add images by URL</summary>
+      <textarea id="imageUrl" rows="3" aria-label="Image URLs, one per line"
         placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.png"></textarea>
-    </div>
+    </details>
   </div>
 
   <!-- Configuration -->
-  <div class="card">
-    <div class="card-title">Configuration</div>
-    <div class="basic-bar">
-      <label style="margin:0;font-weight:700"><input type="checkbox" id="basicMode" onchange="setBasicMode(this.checked)"> Basic mode</label>
-      <span class="hint" style="margin:0">Shows only the main choices: resolution, number of clusters, colour spaces (RGB, HSV, hex), statistics, three scene metrics and five image views. Untick to see every option.</span>
+  <div class="card setup-config">
+    <div class="card-title cfg-title">Configuration
+      <span class="cfg-presets adv-opt"><span class="opt-sub">Presets</span>
+        <button type="button" class="btn btn-outline btn-xs" onclick="applyPreset('core', this)">Core</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="applyPreset('full', this)">Full</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="applyPreset('minimal', this)">Minimal</button>
+      </span>
     </div>
-    <div class="form-grid">
+    <div class="opt-grid">
 
-      <div class="field full-width adv-opt">
-        <label for="imageryMode" style="font-weight:700">Imagery mode</label>
-        <select id="imageryMode" onchange="updateModeUI()">
-          <option value="standard" selected>Standard (flat photo) — no projection weighting</option>
-          <option value="360">360° / wide-angle — projection, weighting &amp; conversion</option>
-        </select>
-        <div class="hint">Choose 360° for equirectangular, fisheye, or tiny-planet / azimuthal imagery to enable solid-angle weighting, projection conversion, and polar spatial analysis.</div>
+      <div class="opt">
+        <div class="opt-h">Analysis</div>
+        <div class="fld adv-opt">
+          <label for="imageryMode">Imagery</label>
+          <select id="imageryMode" onchange="updateModeUI()">
+            <option value="standard" selected>Standard (flat photo)</option>
+            <option value="360">360° / wide-angle</option>
+          </select>
+          <span class="tip" tabindex="0" data-tip="Choose 360° for equirectangular, fisheye or tiny-planet images. It opens a panel for solid-angle weighting, projection conversion and polar spatial analysis.">i</span>
+        </div>
+        <div class="fld">
+          <label for="precision">Resolution</label>
+          <select id="precision" onchange="updatePixelEstimate()">
+            <option value="50" class="adv-opt">Very low (50px)</option>
+            <option value="75">Low (75px)</option>
+            <option value="100" selected>Medium (100px)</option>
+            <option value="150">High (150px)</option>
+            <option value="200" class="adv-opt">Very high (200px)</option>
+            <option value="400" class="adv-opt">Ultra (400px)</option>
+          </select>
+          <span class="tip" tabindex="0" data-tip="Each image is downsampled so its longest side is this many pixels before analysis. Higher is more detailed but slower.">i</span>
+        </div>
+        <div class="fld">
+          <label for="numClusters">Clusters</label>
+          <select id="numClusters">
+            <option value="0">No clustering</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="12">12</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+          <span class="tip" tabindex="0" data-tip="How many dominant colours k-means finds in each image (k-means++ start, fixed seed, so results are reproducible).">i</span>
+        </div>
+        <div class="fld adv-opt">
+          <label for="transparencyBg">Transparency</label>
+          <select id="transparencyBg">
+            <option value="none" selected>Opaque pixels only</option>
+            <option value="white">Composite onto white</option>
+            <option value="black">Composite onto black</option>
+            <option value="gray">Composite onto grey</option>
+          </select>
+          <span class="tip" tabindex="0" data-tip="How transparent areas of PNG images are treated.">i</span>
+        </div>
+        <div class="chk" style="margin-top:.35rem">
+          <label><input type="checkbox" id="includeExif" checked> Read EXIF (GPS, date, camera)</label>
+        </div>
       </div>
 
-      <div class="field full-width adv-opt">
+      <div class="opt">
+        <div class="opt-h">Colour spaces
+          <label class="allbox adv-opt"><input type="checkbox" id="allColSpace" onchange="toggleAll('colSpace', this)" checked> all</label>
+          <span class="tip" tabindex="0" data-tip="Which colour spaces get columns in the CSVs. Hex codes are always included in the clusters table. LAB/LCH values in the cluster and pixel tables follow the LAB/LCH boxes.">i</span>
+        </div>
+        <div class="chk">
+          <label><input type="checkbox" class="colSpace" value="RGB" checked> RGB</label>
+          <label><input type="checkbox" class="colSpace" value="HSV" checked> HSV</label>
+          <label class="basic-only" title="Hex codes are always in the clusters table"><input type="checkbox" checked disabled> hex</label>
+          <label class="adv-opt"><input type="checkbox" class="colSpace" value="LAB" checked> LAB</label>
+          <label class="adv-opt"><input type="checkbox" class="colSpace" value="LCH" checked> LCH</label>
+        </div>
+        <div class="opt-h" style="margin-top:.55rem">Statistics
+          <label class="allbox adv-opt"><input type="checkbox" id="allColStat" onchange="toggleAll('colStat', this)"> all</label>
+          <span class="tip" tabindex="0" data-tip="Per-image statistics for each colour channel. Hue is an angle, so it gets a circular mean and median only.">i</span>
+        </div>
+        <div class="chk">
+          <label><input type="checkbox" class="colStat" value="mean" checked> mean</label>
+          <label><input type="checkbox" class="colStat" value="median" checked> median</label>
+          <label><input type="checkbox" class="colStat" value="std"> std dev</label>
+          <label><input type="checkbox" class="colStat" value="range"> range</label>
+          <label><input type="checkbox" class="colStat" value="iqr"> IQR</label>
+        </div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-h">Scene metrics
+          <label class="allbox adv-opt"><input type="checkbox" id="allColMetric" onchange="toggleAll('colMetric', this)"> all</label>
+          <span class="tip" tabindex="0" data-tip="Whole-image measures. Colourfulness: how vivid the image is. CCT: correlated colour temperature in kelvin (low = warm light, high = cool light). Warm/cool/neutral: the share of pixels with warm hues, cool hues or little colour. The Guide explains the rest.">i</span>
+        </div>
+        <div class="chk">
+          <label><input type="checkbox" class="colMetric" value="colourfulness" checked> colourfulness</label>
+          <label><input type="checkbox" class="colMetric" value="cct" checked> CCT</label>
+          <label><input type="checkbox" class="colMetric" value="warm_pct" checked> warm/cool/neutral</label>
+          <label class="adv-opt"><input type="checkbox" class="colMetric" value="redness" checked> redness</label>
+          <label class="adv-opt"><input type="checkbox" class="colMetric" value="rms_contrast"> RMS contrast</label>
+          <label class="adv-opt"><input type="checkbox" class="colMetric" value="dark_channel"> dark-channel</label>
+          <label class="adv-opt"><input type="checkbox" class="colMetric" value="hue_entropy" checked> hue entropy</label>
+          <label class="adv-opt"><input type="checkbox" class="colMetric" value="hue_circular_variance"> hue circ. variance</label>
+          <label class="adv-opt"><input type="checkbox" class="colMetric" value="chromaticity" checked> u&prime;/v&prime; + duv</label>
+        </div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-h">Image views
+          <label class="allbox adv-opt"><input type="checkbox" id="allVizType" onchange="toggleAll('vizType', this)" checked> all</label>
+          <span class="tip" tabindex="0" data-tip="The views offered for each image on the Visualization tab. Each downloads as a 300 dpi PNG. Grid also adds a Grid CSV.">i</span>
+        </div>
+        <div class="chk">
+          <label class="adv-opt opt-on"><input type="checkbox" id="includeViz" checked onchange="toggleOpt()"> on</label>
+          <label><input type="checkbox" class="vizType" value="original" checked> original</label>
+          <label><input type="checkbox" class="vizType" value="palette" checked> palette</label>
+          <label><input type="checkbox" class="vizType" value="cluster" checked> cluster regions</label>
+          <label><input type="checkbox" class="vizType" value="grid" checked onchange="basicSyncGrid()"> grid</label>
+          <label><input type="checkbox" class="vizType" value="hist" checked> histogram</label>
+          <label class="adv-opt"><input type="checkbox" class="vizType" value="gridheat" checked> grid heatmap</label>
+          <label class="adv-opt"><input type="checkbox" class="vizType" value="profiles" checked> row/col profile</label>
+          <label class="adv-opt"><input type="checkbox" class="vizType" value="chroma"> chromaticity (u&prime;v&prime;)</label>
+        </div>
+      </div>
+
+      <div class="opt adv-opt">
+        <div class="opt-h">Histogram table
+          <span class="tip" tabindex="0" data-tip="Exports a per-image histogram CSV in long format, with a channel column.">i</span>
+        </div>
+        <div class="chk">
+          <label class="opt-on"><input type="checkbox" id="includeHistogram" onchange="toggleOpt()"> on</label>
+          <label class="allbox"><input type="checkbox" id="allHistCh" onchange="toggleAll('histCh', this)" checked> all</label>
+          <label><input type="checkbox" class="histCh" value="hue" checked> hue</label>
+          <label><input type="checkbox" class="histCh" value="sat" checked> saturation</label>
+          <label><input type="checkbox" class="histCh" value="val" checked> value</label>
+        </div>
+      </div>
+
+      <div class="opt adv-opt">
+        <div class="opt-h">Pixel table
+          <span class="tip" tabindex="0" data-tip="One row per analysed pixel, which can be very large. Keep about 1 in N pixels (seeded random sample) to cap the file size without striding artifacts.">i</span>
+        </div>
+        <div class="chk">
+          <label class="opt-on"><input type="checkbox" id="includePixel" onchange="toggleOpt()"> on</label>
+          <label>keep 1 in <input type="number" id="pixelStep" value="1" min="1" max="200" step="1" disabled style="width:58px" oninput="updatePixelEstimate()"></label>
+        </div>
+        <div class="opt-sub" id="pixelEstimate" style="margin-top:.25rem" aria-live="polite"></div>
+      </div>
+
+      <div class="opt adv-opt opt-wide">
+        <div class="opt-h">Spatial structure
+          <span class="tip" tabindex="0" data-tip="Splits each image into an X × Y grid for row/column profiles, a grid table, cluster centroids and spread, and Moran's I spatial autocorrelation on the channels ticked here.">i</span>
+        </div>
+        <div class="chk">
+          <label class="opt-on"><input type="checkbox" id="includeSpatial" onchange="toggleOpt()"> on</label>
+          <label>grid <input type="number" id="gridX" value="8" min="1" max="128" step="1" disabled title="grid columns (X)" style="width:52px"></label>
+          <span class="opt-sub">×</span>
+          <input type="number" id="gridY" value="8" min="1" max="128" step="1" disabled title="grid rows (Y)" style="width:52px">
+          <span id="gridYnote" class="opt-sub" style="display:none">locked to each image's ratio</span>
+          <label><input type="checkbox" id="lockRatio" onchange="toggleOpt()" disabled> square cells</label>
+        </div>
+        <div id="moranChLine" class="chk" style="margin-top:.3rem">
+          <span class="opt-sub">Moran's I on</span>
+          <label class="allbox"><input type="checkbox" id="allMoranCh" onchange="toggleAll('moranCh', this)" disabled> all</label>
+          <label><input type="checkbox" class="moranCh" value="L" checked disabled> L*</label>
+          <label><input type="checkbox" class="moranCh" value="C" disabled> C*ab</label>
+          <label><input type="checkbox" class="moranCh" value="S" disabled> saturation</label>
+          <label><input type="checkbox" class="moranCh" value="V" disabled> value</label>
+          <label><input type="checkbox" class="moranCh" value="a" disabled> a*</label>
+          <label><input type="checkbox" class="moranCh" value="b" disabled> b*</label>
+          <label><input type="checkbox" class="moranCh" value="R" disabled> R</label>
+          <label><input type="checkbox" class="moranCh" value="G" disabled> G</label>
+          <label><input type="checkbox" class="moranCh" value="B" disabled> B</label>
+          <label><input type="checkbox" class="moranCh" value="red" disabled> redness</label>
+          <label><input type="checkbox" class="moranCh" value="cct" disabled> CCT</label>
+          <label><input type="checkbox" class="moranCh" value="colf" disabled> colourfulness</label>
+          <label><input type="checkbox" class="moranCh" value="rms" disabled> RMS contrast</label>
+          <label><input type="checkbox" class="moranCh" value="dark" disabled> dark-channel</label>
+        </div>
+      </div>
+
+      <div class="opt-wide adv-opt">
       <details class="cfg-sec" id="sec360" style="display:none;border:1px solid var(--accent);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
                 <summary style="cursor:pointer;font-weight:600">360° imagery — projection, weighting &amp; conversion</summary>
                 <div style="margin-top:.5rem;display:flex;gap:.9rem;flex-wrap:wrap;align-items:flex-start">
@@ -840,175 +1108,14 @@ body:not(.basic) .basic-only{display:none !important}
               </details>
       </div>
 
-      <div class="field">
-        <label for="precision">Analysis resolution</label>
-        <select id="precision" onchange="updatePixelEstimate()">
-          <option value="50" class="adv-opt">Very Low (50px) — Fastest</option>
-          <option value="75">Low (75px) — Fast</option>
-          <option value="100" selected>Medium (100px) — Balanced</option>
-          <option value="150">High (150px) — Detailed</option>
-          <option value="200" class="adv-opt">Very High (200px) — Most Detailed</option>
-          <option value="400" class="adv-opt">Ultra (400px) — Slowest</option>
-        </select>
-        <div class="hint">Images are downsampled to this maximum dimension before analysis</div>
-      </div>
-
-      <div class="field">
-        <label for="numClusters">Colour Clusters</label>
-        <select id="numClusters">
-          <option value="0">No clustering</option>
-          <option value="2">2 clusters</option>
-          <option value="3">3 clusters</option>
-          <option value="4">4 clusters</option>
-          <option value="5" selected>5 clusters</option>
-          <option value="6">6 clusters</option>
-          <option value="7">7 clusters</option>
-          <option value="8">8 clusters</option>
-          <option value="9">9 clusters</option>
-          <option value="10">10 clusters</option>
-          <option value="12">12 clusters</option>
-          <option value="15">15 clusters</option>
-          <option value="20">20 clusters</option>
-        </select>
-        <div class="hint">K-means clustering (k-means++ init, fixed seed for reproducibility)</div>
-      </div>
-
-      <div class="field adv-opt">
-        <label for="transparencyBg">Transparency Handling</label>
-        <select id="transparencyBg">
-          <option value="none" selected>Opaque pixels only</option>
-          <option value="white">Composite onto white</option>
-          <option value="black">Composite onto black</option>
-          <option value="gray">Composite onto grey</option>
-        </select>
-        <div class="hint">How transparent PNG areas are treated</div>
-      </div>
-
-      <div class="field full-width">
-        <details class="cfg-sec" open style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
-          <summary style="cursor:pointer;font-weight:600">Columns — colour spaces, statistics &amp; scene metrics</summary>
-          <div style="margin-top:.55rem;display:flex;flex-direction:column;gap:.5rem">
-            <div class="cfg-row adv-opt"><span class="hint" style="margin:0;min-width:96px">Presets:</span>
-              <button type="button" class="btn btn-outline btn-sm" onclick="applyPreset('core', this)">Core</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="applyPreset('full', this)">Full</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="applyPreset('minimal', this)">Minimal</button>
-            </div>
-            <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Colour spaces:</span>
-              <label class="allbox adv-opt"><input type="checkbox" id="allColSpace" onchange="toggleAll('colSpace', this)" checked> all</label>
-              <label><input type="checkbox" class="colSpace" value="RGB" checked> RGB</label>
-              <label><input type="checkbox" class="colSpace" value="HSV" checked> HSV</label>
-              <label class="adv-opt"><input type="checkbox" class="colSpace" value="LAB" checked> LAB</label>
-              <label class="adv-opt"><input type="checkbox" class="colSpace" value="LCH" checked> LCH</label>
-            </div>
-            <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Statistics:</span>
-              <label class="allbox adv-opt"><input type="checkbox" id="allColStat" onchange="toggleAll('colStat', this)"> all</label>
-              <label><input type="checkbox" class="colStat" value="mean" checked> mean</label>
-              <label><input type="checkbox" class="colStat" value="median" checked> median</label>
-              <label><input type="checkbox" class="colStat" value="std"> std dev</label>
-              <label><input type="checkbox" class="colStat" value="range"> range</label>
-              <label><input type="checkbox" class="colStat" value="iqr"> IQR</label>
-            </div>
-            <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Scene metrics:</span>
-              <label class="allbox adv-opt"><input type="checkbox" id="allColMetric" onchange="toggleAll('colMetric', this)"> all</label>
-              <label><input type="checkbox" class="colMetric" value="colourfulness" checked> colourfulness</label>
-              <label class="adv-opt"><input type="checkbox" class="colMetric" value="redness" checked> redness</label>
-              <label><input type="checkbox" class="colMetric" value="cct" checked> CCT</label>
-              <label class="adv-opt"><input type="checkbox" class="colMetric" value="rms_contrast"> RMS contrast</label>
-              <label class="adv-opt"><input type="checkbox" class="colMetric" value="dark_channel"> dark-channel</label>
-              <label><input type="checkbox" class="colMetric" value="warm_pct" checked> warm/cool/neutral</label>
-              <label class="adv-opt"><input type="checkbox" class="colMetric" value="hue_entropy" checked> hue entropy</label>
-              <label class="adv-opt"><input type="checkbox" class="colMetric" value="hue_circular_variance"> hue circular variance</label>
-              <label class="adv-opt"><input type="checkbox" class="colMetric" value="chromaticity" checked> u&prime;/v&prime; + duv</label>
-            </div>
-            <div class="cfg-row" style="border-top:1px solid var(--border);padding-top:.45rem">
-              <label><input type="checkbox" id="includeExif" checked> Extract EXIF (GPS, date, camera)</label>
-              <span class="hint adv-opt" style="margin:0">LAB/LCH raw values in the cluster &amp; pixel tables follow the LAB/LCH space toggles above.</span><span class="hint basic-only" style="margin:0">Hex codes are always included in the colour cluster table.</span>
-            </div>
-          </div>
-        </details>
-
-        <details class="cfg-sec adv-opt" style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
-          <summary style="cursor:pointer;font-weight:600">Histogram table</summary>
-          <div style="margin-top:.55rem;display:flex;flex-direction:column;gap:.45rem">
-            <label style="margin:0"><input type="checkbox" id="includeHistogram" onchange="toggleOpt()"> Export per-image histogram table (CSV)</label>
-            <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Channels:</span>
-              <label class="allbox"><input type="checkbox" id="allHistCh" onchange="toggleAll('histCh', this)" checked> all</label>
-              <label><input type="checkbox" class="histCh" value="hue" checked> hue</label>
-              <label><input type="checkbox" class="histCh" value="sat" checked> saturation</label>
-              <label><input type="checkbox" class="histCh" value="val" checked> value</label>
-            </div>
-          </div>
-        </details>
-
-        <details class="cfg-sec adv-opt" style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
-          <summary style="cursor:pointer;font-weight:600">Pixel-level table</summary>
-          <div style="margin-top:.55rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <label style="min-width:230px;margin:0"><input type="checkbox" id="includePixel" onchange="toggleOpt()"> Pixel-level table (large!)</label>
-            <input type="number" id="pixelStep" value="1" min="1" max="200" step="1" disabled style="width:64px" oninput="updatePixelEstimate()">
-            <span class="hint" style="margin:0">keep ~1-in-N analyzed pixels, seeded random sample (caps file size, avoids striding artifacts)</span>
-            <div class="hint" id="pixelEstimate" style="margin:.25rem 0 0;flex-basis:100%" aria-live="polite"></div>
-          </div>
-        </details>
-
-        <details class="cfg-sec adv-opt" style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
-          <summary style="cursor:pointer;font-weight:600">Spatial structure</summary>
-          <div style="margin-top:.55rem;display:flex;flex-direction:column;gap:.45rem">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <label style="display:inline-flex;align-items:center;gap:5px;min-width:180px;margin:0"><input type="checkbox" id="includeSpatial" onchange="toggleOpt()"> Enable spatial structure</label>
-              <span class="hint" style="margin:0">grid</span>
-              <input type="number" id="gridX" value="8" min="1" max="128" step="1" disabled title="grid columns (X)" style="width:56px">
-              <span class="hint" style="margin:0">×</span>
-              <input type="number" id="gridY" value="8" min="1" max="128" step="1" disabled title="grid rows (Y)" style="width:56px">
-              <span id="gridYnote" class="hint" style="margin:0;display:none">locked to each image ratio</span>
-              <label style="display:inline-flex;align-items:center;gap:4px;margin:0"><input type="checkbox" id="lockRatio" onchange="toggleOpt()" disabled> lock to image ratio (square cells)</label>
-            </div>
-            <div id="moranChLine" class="cfg-row" style="gap:10px">
-              <span class="hint" style="margin:0;min-width:96px">Moran's I on:</span>
-              <label class="allbox" style="margin:0"><input type="checkbox" id="allMoranCh" onchange="toggleAll('moranCh', this)" disabled> all</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="L" checked disabled> L*</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="C" disabled> C*ab</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="S" disabled> saturation</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="V" disabled> value</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="a" disabled> a*</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="b" disabled> b*</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="R" disabled> R</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="G" disabled> G</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="B" disabled> B</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="red" disabled> redness</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="cct" disabled> CCT</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="colf" disabled> colourfulness</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="rms" disabled> RMS contrast</label>
-              <label style="margin:0"><input type="checkbox" class="moranCh" value="dark" disabled> dark-channel</label>
-            </div>
-          </div>
-        </details>
-
-        <details class="cfg-sec" open style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem">
-          <summary style="cursor:pointer;font-weight:600">Visualization</summary>
-          <div style="margin-top:.55rem;display:flex;flex-direction:column;gap:.45rem">
-            <label><input type="checkbox" id="includeViz" checked onchange="toggleOpt()"> Enable per-image visualizations</label>
-            <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Views:</span>
-              <label class="allbox adv-opt"><input type="checkbox" id="allVizType" onchange="toggleAll('vizType', this)" checked> all</label>
-              <label><input type="checkbox" class="vizType" value="original" checked> Original</label>
-              <label><input type="checkbox" class="vizType" value="palette" checked> Palette</label>
-              <label><input type="checkbox" class="vizType" value="cluster" checked> Cluster-region</label>
-              <label><input type="checkbox" class="vizType" value="grid" checked onchange="basicSyncGrid()"> Grid</label>
-              <label class="adv-opt"><input type="checkbox" class="vizType" value="gridheat" checked> Grid heatmap</label>
-              <label class="adv-opt"><input type="checkbox" class="vizType" value="profiles" checked> Row/col profile</label>
-              <label><input type="checkbox" class="vizType" value="hist" checked> Histogram</label>
-              <label class="adv-opt"><input type="checkbox" class="vizType" value="chroma"> Chromaticity (u&prime;v&prime;)</label>
-            </div>
-          </div>
-        </details>
-      </div>
-
     </div>
 
     <div class="actions">
-      <button id="analyzeBtn" class="btn btn-primary" onclick="analyzeImages()">Analyze Images</button>
+      <button id="analyzeBtn" class="btn btn-primary" onclick="analyzeImages()">Analyze images</button>
       <button class="btn btn-outline" onclick="clearAll()">Clear</button>
       <button id="debugToggle" class="btn btn-outline" onclick="toggleDebug()" style="display:none">Show log</button>
     </div>
+  </div>
   </div>
 
   <!-- Status -->
@@ -1023,7 +1130,7 @@ body:not(.basic) .basic-only{display:none !important}
 </div>
 
 <footer class="page-footer">
-  <strong>Batch Image Analyzer</strong> · part of <a href="https://www.jonathancinnamon.com/vis-o-matic/">Vis-O-Matic</a>, with <a href="https://www.jonathancinnamon.com/image-cutter/">Image Cutter</a> and <a href="https://www.jonathancinnamon.com/image-colour-visualizer/">Image Visualizer</a><br>All analysis runs locally; no images are uploaded. K-means clustering with HSV, LAB and LCH values; whole-image metrics (perceptual L*/C*ab with medians and spread, colourfulness, redness, CCT, RMS contrast, dark-channel haze, warm/cool/neutral, hue entropy and circular variance); optional spatial structure (profiles, grid, Moran's I); EXIF extraction and full PNG transparency support.<br><a href="https://www.jonathancinnamon.com">Jonathan Cinnamon</a>, Geography, UBC Okanagan
+  <strong>Batch Image Analyzer</strong> · part of <a href="https://www.jonathancinnamon.com/vis-o-matic/">Vis-O-Matic</a> · all analysis runs in your browser, nothing is uploaded · <a href="https://www.jonathancinnamon.com">Jonathan Cinnamon</a>, Geography, UBC Okanagan
 </footer>
 
 <script>
@@ -2665,7 +2772,7 @@ function drawScaled(img, maxDim) {
 
 // ── Main analysis loop ──────────────────────────────────────────────
 async function analyzeImages() {
-  const urls = document.getElementById('imageUrl').value.trim()
+  const urls = isBasicMode() ? [] : document.getElementById('imageUrl').value.trim()
     .split('\n').map(u => u.trim()).filter(Boolean);
 
   const sources = [
@@ -2694,6 +2801,8 @@ async function analyzeImages() {
     moranChannels:  Array.from(document.querySelectorAll('.moranCh:checked')).map(c => c.value),
     includeViz:     document.getElementById('includeViz').checked,
     vizTypes:       Array.from(document.querySelectorAll('.vizType:checked')).map(c => c.value),
+    colSel:         readColSel(),
+    basic:          isBasicMode(),
   };
   { const plan = readAnalysisPlan();
     opts.mode = plan.mode; opts.inputProjection = plan.projection; opts.convert = plan.convert;
@@ -2802,7 +2911,7 @@ async function analyzeImages() {
 
   renderResults(cards, sources.length, ok, failed, opts);
   setStatus(ok
-    ? `Analysis complete — ${ok} of ${sources.length} image(s) analyzed. Use the download buttons above the results.`
+    ? `Analysis complete — ${ok} of ${sources.length} image(s) analyzed. Results are in the Data and Visualization tabs below.`
     : 'Analysis complete — all images failed. Check the log for details.',
     ok ? 'success' : 'error');
   debugToggle.style.display = '';
@@ -2938,8 +3047,7 @@ function switchTab(name) {
 function compareTabHtml() {
   return `<div class="tabpane" data-tab="compare" style="display:none">
   <div class="card">
-    <div class="card-title">Compare two sets (\u0394E2000)</div>
-    <p class="hint" style="margin:0 0 .6rem;max-width:720px;line-height:1.5">Loads and analyzes two sets of images under the current Configuration (resolution, transparency, projection &amp; weighting), matches files by filename stem, and reports the CIEDE2000 perceptual colour difference per matched pair &mdash; e.g. the same frames processed two ways (camera white balance vs a fixed reference), or two capture conditions. Only matched pairs are compared; unmatched files are reported below the results.</p>
+    <div class="card-title card-title-row">Compare two sets (\u0394E2000) <span class="tip" tabindex="0" data-tip="Analyzes two sets of images with the current configuration, matches files by filename stem and reports the CIEDE2000 colour difference for each matched pair: for example the same frames processed two ways, or two capture conditions. Unmatched files are listed below the results.">i</span></div>
     <div class="cfg-row" style="gap:1rem;flex-wrap:wrap;margin-bottom:.5rem">
       <label style="margin:0">Set A <input type="file" id="cmpFilesA" multiple accept="image/*"></label>
       <label style="margin:0">Set B <input type="file" id="cmpFilesB" multiple accept="image/*"></label>
@@ -2962,14 +3070,15 @@ function compareTabHtml() {
 function renderResultsShell() {
   const el = document.getElementById('results');
   if (!el || el.innerHTML.trim()) return; // don't clobber a real run
+  if (isBasicMode()) return;              // Basic has no Compare tab, so nothing to show before a run
   el.innerHTML = `
     <div class="tabbar">
       <button class="tabbtn active" data-tab="data" onclick="switchTab('data')">Data</button>
       <button class="tabbtn" data-tab="viz" onclick="switchTab('viz')">Visualization</button>
       <button class="tabbtn" data-tab="compare" onclick="switchTab('compare')">Compare</button>
     </div>
-    <div class="tabpane" data-tab="data"><div class="card"><div class="hint" style="padding:.4rem 0">Analyze images (above) to see data here \u2014 or use the Compare tab now to run a two-set \u0394E2000 comparison without a full batch run.</div></div></div>
-    <div class="tabpane" data-tab="viz" style="display:none"><div class="card"><div class="hint" style="padding:.4rem 0">Analyze images to see visualizations here.</div></div></div>
+    <div class="tabpane" data-tab="data"><div class="card"><div class="opt-sub">Analyze images to see data here.</div></div></div>
+    <div class="tabpane" data-tab="viz" style="display:none"><div class="card"><div class="opt-sub">Analyze images to see visualizations here.</div></div></div>
     ${compareTabHtml()}`;
   switchTab('compare');
 }
@@ -3033,7 +3142,7 @@ function _descr(a) {
   return { n, mean, median, sd, min: s[0], max: s[n - 1] };
 }
 // Hue is an angle: average it on the circle so 350° and 10° give 0°, not 180°
-const HUE_KEYS = new Set(['HSV_H_mean', 'HSV_H_median', 'hue', 'h']);
+const HUE_KEYS = new Set(['HSV_H_mean', 'HSV_H_median', 'LCH_H_mean', 'LCH_H_median', 'hue', 'h']);
 function _descrHue(a) {
   if (!a.length) return null;
   const n = a.length, rad = Math.PI / 180;
@@ -3047,7 +3156,33 @@ function _descrHue(a) {
   return { n, mean, median: (mean + med + 360) % 360, sd, min: s[0], max: s[n - 1] };
 }
 function _fmt(v) { if (v == null) return '–'; const a = Math.abs(v); return (a >= 1000) ? Math.round(v) : (a >= 100 ? Math.round(v * 10) / 10 : Math.round(v * 1000) / 1000); }
+// Basic mode: the summary table and metric menu show exactly the columns chosen in setup
+function basicStatsDefs(opts) {
+  const sel = (opts && opts.colSel) || readColSel(), out = [];
+  const CH = { RGB: [['R', 'R'], ['G', 'G'], ['B', 'B']], HSV: [['H', 'Hue'], ['S', 'Sat'], ['V', 'Value']],
+    LAB: [['L', 'L*'], ['A', 'a*'], ['B', 'b*']], LCH: [['L', 'L* (LCH)'], ['C', 'C*ab'], ['H', 'h (LCH)']] };
+  const SL = { mean: 'mean', median: 'median', std: 'SD', range: 'range', iqr: 'IQR' };
+  for (const sp of ['HSV', 'RGB', 'LAB', 'LCH']) {
+    if (!sel.spaces.includes(sp)) continue;
+    for (const st of ['median', 'mean', 'std', 'range', 'iqr']) {
+      if (!sel.stats.includes(st)) continue;
+      for (const [c, lbl] of CH[sp]) {
+        const angle = (sp === 'HSV' && c === 'H') || (sp === 'LCH' && c === 'H');
+        if (angle && st !== 'mean' && st !== 'median') continue;
+        out.push([sp + '_' + c + '_' + st, lbl + ' ' + SL[st] + (angle ? '°' : '')]);
+      }
+    }
+  }
+  const M = { colourfulness: [['colourfulness', 'Colourfulness']], cct: [['cct', 'CCT (K)']],
+    warm_pct: [['warm_pct', 'Warm %'], ['cool_pct', 'Cool %'], ['neutral_pct', 'Neutral %']],
+    redness: [['redness', 'Redness']], rms_contrast: [['rms_contrast', 'RMS contrast']], dark_channel: [['dark_channel', 'Dark-channel']],
+    hue_entropy: [['hue_entropy', 'Hue entropy']], hue_circular_variance: [['hue_circular_variance', 'Hue circ. variance']],
+    chromaticity: [['u_prime', 'u′'], ['v_prime', 'v′'], ['duv', 'Duv']] };
+  for (const k of Object.keys(M)) if (sel.metrics.includes(k)) out.push(...M[k]);
+  return out;
+}
 function statsControlsHtml(opts) {
+  if (isBasicMode()) return '';
   const levels = statsLevelsAvailable(opts);
   if (!levels.some(l => l[0] === window._statsState.level)) window._statsState.level = levels[0][0];
   const lv = window._statsState.level;
@@ -3063,13 +3198,15 @@ function setStatsGroupBy(v) { window._statsState.groupBy = v; renderStatsTables(
 function toggleStatsMetric(l, k) { const s = statsMetricsFor(l); s.has(k) ? s.delete(k) : s.add(k); renderStatsControls(); renderStatsTables(); }
 function renderStatsTables() {
   const host = document.getElementById('stats-tables'); if (!host) return;
+  const basic = isBasicMode() && window._lastRender;
+  if (basic) { window._statsState.level = 'image'; window._statsState.groupBy = 'none'; }
   const lv = window._statsState.level, sel = statsMetricsFor(lv);
-  const metrics = statsMetricDefs(lv).filter(d => sel.has(d[0]));
+  const metrics = basic ? basicStatsDefs(window._lastRender.opts) : statsMetricDefs(lv).filter(d => sel.has(d[0]));
   if (!metrics.length) { host.innerHTML = '<p class="muted">Select one or more metrics to show statistics.</p>'; return; }
   const groups = statsGroups(); let html = '';
   for (const gname of Object.keys(groups)) {
     const recs = groups[gname];
-    html += `<div class="stats-table-wrap"><div class="stats-table-title">${lv[0].toUpperCase() + lv.slice(1)} level — ${escapeHtml(gname)}</div><table class="stats-table"><thead><tr><th>Metric</th><th>n</th><th>mean</th><th>median</th><th>SD</th><th>min</th><th>max</th></tr></thead><tbody>`;
+    html += `<div class="stats-table-wrap">${basic ? '' : `<div class="stats-table-title">${lv[0].toUpperCase() + lv.slice(1)} level — ${escapeHtml(gname)}</div>`}<table class="stats-table"><thead><tr><th>Metric</th><th>n</th><th>mean</th><th>median</th><th>SD</th><th>min</th><th>max</th></tr></thead><tbody>`;
     for (const [key, lbl] of metrics) { const vals = _statsValues(lv, key, recs), d = HUE_KEYS.has(key) ? _descrHue(vals) : _descr(vals);
       html += `<tr><td>${lbl}</td>` + (d ? `<td>${d.n}</td><td>${_fmt(d.mean)}</td><td>${_fmt(d.median)}</td><td>${_fmt(d.sd)}</td><td>${_fmt(d.min)}</td><td>${_fmt(d.max)}</td>` : '<td colspan="6" class="muted">no data</td>') + `</tr>`; }
     html += '</tbody></table></div>';
@@ -3077,8 +3214,22 @@ function renderStatsTables() {
   host.innerHTML = html;
 }
 
+// Basic mode: an image card shows only the values chosen in setup
+function basicChips(m, opts) {
+  const sel = (opts && opts.colSel) || readColSel(), c = [];
+  const hsv = sel.spaces.includes('HSV'), rgb = sel.spaces.includes('RGB');
+  if (hsv && sel.stats.includes('median')) c.push(`Median HSV <b>${m.median_hue ?? '–'}° / ${m.median_saturation} / ${m.median_value}</b>`);
+  if (hsv && sel.stats.includes('mean')) c.push(`Mean HSV <b>${m.mean_hue ?? '–'}° / ${m.mean_saturation} / ${m.mean_value}</b>`);
+  if (rgb && sel.stats.includes('median')) c.push(`Median RGB <b>${m.median_r} / ${m.median_g} / ${m.median_b}</b>`);
+  if (rgb && sel.stats.includes('mean')) c.push(`Mean RGB <b>${m.mean_r} / ${m.mean_g} / ${m.mean_b}</b>`);
+  if (sel.metrics.includes('colourfulness')) c.push(`Colourfulness <b>${m.colourfulness}</b>`);
+  if (sel.metrics.includes('cct')) c.push(`CCT <b>${m.cct} K</b>`);
+  if (sel.metrics.includes('warm_pct')) c.push(`Warm <b>${m.warm_pct}%</b> · Cool <b>${m.cool_pct}%</b> · Neutral <b>${m.neutral_pct}%</b>`);
+  return c;
+}
 function renderResults(cards, total, ok, failed, opts) {
   window._lastRender = { cards, total, ok, failed, opts };
+  const basic = isBasicMode();
   let head = `<div class="summary-bar">
     <div class="summary-stat">Analyzed <b>${total}</b> image${total !== 1 ? 's' : ''}</div>`;
   if (ok)     head += `<div class="summary-stat"><b>${ok}</b> succeeded</div>`;
@@ -3106,7 +3257,7 @@ function renderResults(cards, total, ok, failed, opts) {
     if (r.exif.datetime) exifBits.push('📅 ' + escapeHtml(r.exif.datetime));
     if (r.exif.gps_lat != null) exifBits.push(`📍 ${r.exif.gps_lat}, ${r.exif.gps_lon}`);
     if (r.exif.make || r.exif.model) exifBits.push('📷 ' + escapeHtml([r.exif.make, r.exif.model].filter(Boolean).join(' ')));
-    const chips = [
+    const chips = basic ? basicChips(m, opts) : [
       `Mean HSV <b>${m.mean_hue ?? '–'}° / ${m.mean_saturation} / ${m.mean_value}</b>`,
       `Colourfulness <b>${m.colourfulness}</b>`,
       `Warm <b>${m.warm_pct}%</b> · Cool <b>${m.cool_pct}%</b> · Neutral <b>${m.neutral_pct}%</b>`,
@@ -3139,33 +3290,34 @@ function renderResults(cards, total, ok, failed, opts) {
   dl += `<button class="btn btn-outline btn-sm" onclick="downloadImageCSV()">⬇ Image summary CSV</button>`;
   if (opts.includeHistogram) dl += `<button class="btn btn-outline btn-sm" onclick="downloadHistogramCSV()">⬇ Histogram CSV</button>`;
   if (opts.includePixel) dl += `<button class="btn btn-outline btn-sm" onclick="downloadPixelCSV()">⬇ Pixel CSV</button>`;
-  if (opts.includeSpatial) dl += `<button class="btn btn-outline btn-sm" onclick="downloadProfilesCSV()">⬇ Row/Col profiles CSV</button><button class="btn btn-outline btn-sm" onclick="downloadGridCSV()">⬇ Grid CSV</button>`;
-  if ((window._results || []).some(r => r.spatial && r.spatial.scatter && r.spatial.scatter.length)) dl += `<button class="btn btn-outline btn-sm" onclick="downloadScatterCSV()">⬇ Scattering-angle CSV</button>`;
+  if (opts.includeSpatial && !basic) dl += `<button class="btn btn-outline btn-sm" onclick="downloadProfilesCSV()">⬇ Row/Col profiles CSV</button>`;
+  if (opts.includeSpatial) dl += `<button class="btn btn-outline btn-sm" onclick="downloadGridCSV()">⬇ Grid CSV</button>`;
+  if (!basic && (window._results || []).some(r => r.spatial && r.spatial.scatter && r.spatial.scatter.length)) dl += `<button class="btn btn-outline btn-sm" onclick="downloadScatterCSV()">⬇ Scattering-angle CSV</button>`;
 
   resultsEl.innerHTML = head + `
     <div class="tabbar">
       <button class="tabbtn active" data-tab="data" onclick="switchTab('data')">Data</button>
       <button class="tabbtn" data-tab="viz" onclick="switchTab('viz')">Visualization</button>
-      <button class="tabbtn" data-tab="compare" onclick="switchTab('compare')">Compare</button>
+      ${basic ? '' : `<button class="tabbtn" data-tab="compare" onclick="switchTab('compare')">Compare</button>`}
     </div>
     <div class="tabpane" data-tab="data">
       <div class="card"><div class="card-title">Download data (CSV)</div><div class="dl-row">${dl}</div></div>
       <div class="card">
-        <div class="card-title">Summary statistics — descriptive stats across the dataset</div>
+        <div class="card-title card-title-row">Summary statistics <span class="tip" tabindex="0" data-tip="Descriptive statistics across the dataset: each row summarizes one per-image value over all analysed images. For example, Hue median° → median is the median across images of each image's median hue. Hue is averaged on the colour circle.">i</span></div>
         <div id="stats-controls"></div>
         <div id="stats-tables"></div>
       </div>
     </div>
     <div class="tabpane" data-tab="viz" style="display:none">
       <div class="card viz-wide" style="padding:0.8rem 1rem 1rem">
-        <div class="card-title" style="margin-bottom:0.55rem">Dataset visualization — all ${ok} analyzed images</div>
-        <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap">
+        <div class="card-title" style="margin-bottom:0.55rem">Dataset visualization · ${ok} images</div>
+        <div class="ctl-row">
           <select id="dsSel" class="proj-sel" onchange="showDatasetViz(this.value)">
-            <option value="hist">Histogram (summed)</option>
-            <option value="palette">Aggregate palette</option>
+            <option value="palette"${basic ? ' selected' : ''}>Aggregate palette</option>
+            <option value="hist"${basic ? '' : ' selected'}>Histogram (summed)</option>
             <option value="dist">Metric distribution</option>
-            <option value="dschroma">Chromaticity (u&prime;v&prime;)</option>
-            <optgroup label="Dataset spatial (needs Spatial structure)">
+            ${basic ? '' : `<option value="dschroma">Chromaticity (u&prime;v&prime;)</option>`}
+            ${basic ? '' : `<optgroup label="Dataset spatial (needs Spatial structure)">
               <option value="dsgrid">Composite grid (by position)</option>
               <option value="dselev">Mean elevation profile</option>
               <option value="dsazim">Mean azimuth profile</option>
@@ -3178,20 +3330,20 @@ function renderResults(cards, total, ok, failed, opts) {
               <option value="dsstrip">Θ colour strip</option>
               <option value="dssunc">Sun-centred composite (dataset)</option>
               <option value="dsschema">How a Θ bin is built (explanatory)</option>
-            </optgroup>
+            </optgroup>`}
           </select>
-          <select id="rampSel" class="proj-sel" onchange="setRamp(this.value)" title="Colour ramp used for all metric heatmaps (per-image and dataset)">
+          ${basic ? '' : `<select id="rampSel" class="proj-sel" onchange="setRamp(this.value)" title="Colour ramp used for all metric heatmaps (per-image and dataset)">
             <option value="auto" ${((window._vizRampState && window._vizRampState.name) || 'auto') === 'auto' ? 'selected' : ''}>Ramp: Auto</option>
             ${rampOptionsHtml()}
-          </select>
+          </select>`}
           <div id="dsctl"></div>
           <button class="btn btn-outline btn-sm" onclick="downloadDatasetPNG()">⬇ PNG</button>
         </div>
         <canvas id="ds-canvas" class="hist-canvas" width="990" height="360"></canvas>
       </div>
       <div class="card">
-        <div class="card-title" style="display:flex;align-items:center;gap:8px">Individual image results
-          <span style="margin-left:auto;display:flex;gap:6px">
+        <div class="card-title card-title-row">Individual images
+          <span class="right">
             <button class="btn btn-outline btn-sm" onclick="toggleAllCards(true)">Expand all</button>
             <button class="btn btn-outline btn-sm" onclick="toggleAllCards(false)">Collapse all</button>
             <button class="btn btn-outline btn-sm" id="compactToggle" onclick="toggleCompact()">${compactResults ? 'Detailed view' : 'Compact view'}</button>
@@ -3200,11 +3352,11 @@ function renderResults(cards, total, ok, failed, opts) {
         <div id="image-cards">${cardsHtml}</div>
       </div>
     </div>
-    ${compareTabHtml()}`;
+    ${basic ? '' : compareTabHtml()}`;
   resultsEl.classList.toggle('compact', compactResults);
   renderStatsControls();
   renderStatsTables();
-  showDatasetViz('hist');
+  showDatasetViz(basic ? 'palette' : 'hist');
 }
 
 function toggleCompact() {
@@ -3234,6 +3386,7 @@ const HIST_MODES = { hue: 'Hue', sat: 'Saturation', val: 'Value' };
 window._dsState = { kind: 'hist', channel: 'hue', metric: 'colourfulness', channelSp: 'b', valign: 'fixed', halign: 'none', gridMeasure: 'mean', geom: 'auto', extent: 'band' };
 function dsCanvas() { return document.getElementById('ds-canvas'); }
 function dsMetricOptions() {
+  if (isBasicMode() && window._lastRender) return basicStatsDefs(window._lastRender.opts);
   const opts = [['colourfulness', 'colourfulness'], ['redness', 'redness'], ['cct', 'CCT'], ['rms_contrast', 'RMS contrast'], ['dark_channel', 'dark-channel'],
     ['warm_pct', 'warm %'], ['cool_pct', 'cool %'], ['neutral_pct', 'neutral %'], ['hue_entropy', 'hue entropy'], ['hue_circular_variance', 'hue circular variance'],
     ['u_prime', 'u′ (1976)'], ['v_prime', 'v′ (1976)'], ['duv', 'Duv'],
@@ -3254,6 +3407,9 @@ function showDatasetViz(kind) {
   if (ctl) {
     if (kind === 'hist') ctl.innerHTML = ['hue', 'sat', 'val'].map(ch =>
       `<label style="font-size:0.72rem;margin-right:6px"><input type="radio" name="dsch" value="${ch}" ${window._dsState.channel === ch ? 'checked' : ''} onclick="setDsChannel('${ch}')"> ${({ hue: 'hue', sat: 'saturation', val: 'value' })[ch]}</label>`).join('');
+    else if (kind === 'dist' && !dsMetricOptions().some(o => o[0] === window._dsState.metric) && dsMetricOptions().length) {
+      window._dsState.metric = dsMetricOptions()[0][0]; showDatasetViz('dist'); return;
+    }
     else if (kind === 'dist') ctl.innerHTML = '<span style="font-size:0.72rem">metric:</span> <select style="font-size:0.72rem" onchange="setDsMetric(this.value)">' +
       dsMetricOptions().map(o => `<option value="${o[0]}" ${window._dsState.metric === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('') + '</select>';
     else if (['dsgrid', 'dsvar', 'dselev', 'dsazim', 'dsclust'].includes(kind)) ctl.innerHTML = dsSpatialControlsHtml(kind);
@@ -5380,6 +5536,10 @@ function syncAllBoxes() {
     const items = document.querySelectorAll('.' + cls); box.checked = items.length > 0 && Array.from(items).every(i => i.checked); });
 }
 function clearPreset() { document.querySelectorAll('.btn.preset-active').forEach(b => b.classList.remove('preset-active')); }
+function readColSel() {
+  const v = cls => Array.from(document.querySelectorAll('.' + cls + ':checked')).map(c => c.value);
+  return { spaces: v('colSpace'), stats: v('colStat'), metrics: v('colMetric') };
+}
 function labSelected() { return Array.from(document.querySelectorAll('.colSpace:checked')).some(c => c.value === 'LAB' || c.value === 'LCH'); }
 function imageryMode() { return (document.getElementById('imageryMode') || {}).value || 'standard'; }
 function projFromControls(typeId, topId, botId, fovId) {
@@ -5412,11 +5572,22 @@ function basicSyncGrid() {
   if (g && sp) { sp.checked = g.checked; try { toggleOpt(); } catch (e) {} }
 }
 function setBasicMode(on, quiet) {
+  const wasBasic = document.body.classList.contains('basic');
   document.body.classList.toggle('basic', !!on);
-  const cb = document.getElementById('basicMode'); if (cb) cb.checked = !!on;
-  try { localStorage.setItem('bia-basic-mode', on ? '1' : '0'); } catch (e) {}
   document.querySelectorAll('#precision option.adv-opt').forEach(o => { o.disabled = !!on; });
-  if (!on) return;
+  syncModeSwitch();
+  if (!on) {
+    // Basic switched the hidden options off; coming back to Full restores Full's defaults
+    if (wasBasic) {
+      try { applyPreset('core'); } catch (e) {}
+      document.querySelectorAll('.histCh').forEach(c => c.checked = true);
+      document.querySelectorAll('.moranCh').forEach(c => c.checked = c.value === 'L');
+      document.querySelectorAll('.vizType').forEach(c => c.checked = c.value !== 'chroma');
+      try { syncAllBoxes(); toggleOpt(); } catch (e) {}
+      try { if (window._statsState) window._statsState.metrics.image = null; } catch (e) {}
+    }
+    return;
+  }
   const setv = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   setv('imageryMode', 'standard'); setv('transparencyBg', 'none');
   const pr = document.getElementById('precision'); if (pr && !['75', '100', '150'].includes(pr.value)) pr.value = '100';
@@ -5432,9 +5603,31 @@ function setBasicMode(on, quiet) {
   try { updatePixelEstimate(); } catch (e) {}
   if (!quiet) { try { renderStatsControls(); renderStatsTables(); } catch (e) {} }
 }
+// The mode is chosen once (a chooser covers the page until then) and remembered in this browser
+function savedMode() { try { const m = localStorage.getItem('bia-mode'); return (m === 'basic' || m === 'full') ? m : null; } catch (e) { return null; } }
+function syncModeSwitch() {
+  const basic = document.body.classList.contains('basic');
+  document.querySelectorAll('.mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === (basic ? 'basic' : 'full')));
+}
+function chooseMode(m) {
+  const first = document.body.classList.contains('nomode');
+  try { localStorage.setItem('bia-mode', m); } catch (e) {}
+  document.body.classList.remove('nomode');
+  if (!first && isBasicMode() === (m === 'basic')) { syncModeSwitch(); return; }
+  setBasicMode(m === 'basic', true);
+  refreshResultsForMode();
+}
+// Results follow the mode: re-render the last run (or the empty shell) without re-analysing
+function refreshResultsForMode() {
+  const L = window._lastRender, el = document.getElementById('results');
+  if (L) { renderResults(L.cards, L.total, L.ok, L.failed, L.opts); return; }
+  if (el && !el.querySelector('.image-card')) { el.innerHTML = ''; renderResultsShell(); }
+}
 document.addEventListener('DOMContentLoaded', () => {
-  let on = false; try { on = localStorage.getItem('bia-basic-mode') === '1'; } catch (e) {}
-  if (on) setBasicMode(true, true);
+  const m = savedMode();
+  if (!m) { document.body.classList.add('nomode'); document.body.classList.remove('basic'); }
+  else if (m === 'basic') setBasicMode(true, true);
+  syncModeSwitch();
 });
 
 // ---- Read images from Visual Coder's library (same site, same browser). Read-only. ----
@@ -5878,19 +6071,52 @@ function downloadQuantizedImage(fmt) {
 <div id="vomHelpBack"><div class="box">
   <div class="hh">How the Batch Image Analyzer works<button type="button" onclick="vomHelpClose()" title="Close" aria-label="Close">&times;</button></div>
   <div class="hb">
+<h4>Quick start</h4>
+<ol>
+  <li><strong>Pick a mode</strong> with the Basic | Full switch at the top right. Basic shows the main choices only; Full shows every option. Your choice is remembered in this browser.</li>
+  <li><strong>Add images.</strong> Drop images or a folder on the Images box, click it to browse, use <em>Select a folder</em>, or use <em>From Visual Coder</em> to add the images in your Visual Coder library (same browser; videos are skipped). Nothing is uploaded: analysis runs in your browser. In Full mode you can also add images by URL, if the host allows cross-origin (CORS) access.</li>
+  <li><strong>Check the configuration</strong>, then click <strong>Analyze images</strong>.</li>
+  <li><strong>Read the results.</strong> The <em>Data</em> tab has the CSV downloads and a summary statistics table for the whole dataset. The <em>Visualization</em> tab has dataset charts (aggregate palette, summed histogram, metric distribution) and a card for each image. Hover any <span style="display:inline-block;width:14px;height:14px;border:1px solid #9aa7b5;border-radius:50%;text-align:center;font:italic 600 10px/13px Georgia,serif;color:#7b8898">i</span> for a short explanation.</li>
+</ol>
+
+<h4>Settings</h4>
 <ul>
-      <li><strong>Local files (recommended)</strong> — drag and drop images or select a folder. Nothing is uploaded; analysis happens in your browser. EXIF (GPS, date, camera) is read from JPEGs and from PNGs carrying an eXIf chunk, including cut-outs exported by Image Cutter with GPS/EXIF preserved. Image URLs also work if the host allows cross-origin (CORS) access.</li>
-      <li><strong>Core settings</strong> — Analysis resolution sets the working resolution; Colour Clusters sets the k-means palette size (k-means++, fixed seed, weighted when projection weighting is on); Transparency Handling defaults to <em>Opaque pixels only</em> (composite onto white/black/grey are alternatives).</li>
-      <li><strong>Columns (collapsible)</strong> — choose which <strong>colour spaces</strong> (RGB, HSV, LAB, LCH), <strong>statistics</strong> (mean, median, std dev, range, IQR), and <strong>scene metrics</strong> to export, or use the Core / Full / Minimal presets. Each row has an "all" toggle. Hue is treated circularly (mean, median, circular variance). Scene metrics: colourfulness, redness index, CCT, RMS contrast, dark-channel haze, warm/cool/neutral, hue entropy, and chromaticity (u′, v′, duv). Column names follow a consistent SPACE_CHANNEL_STAT scheme (e.g. HSV_V_mean, LAB_L_median, LCH_C_range).</li>
-      <li><strong>Geometry sidecar (SunSync 360)</strong> — an equirectangular frame's x axis is only a compass if you know which way the camera was pointing, and consumer 360 cameras do not record it. Load the geometry CSV that SunSync 360 exports and each frame gains a heading, joined on filename stem (the same key the Compare tab uses, so cut-outs renamed by Image Cutter still line up). The join is reported before you run: how many images matched, how many sidecar rows have no image here, and whether any matched frame is unregistered. Two things then become available. <strong>Register azimuth to true north</strong> rotates the sampling lattice so column 0 is north — it changes the column profile, the grid, Moran's I and cluster centroids, and deliberately leaves the <em>row</em> profile untouched, because elevation profiles are rotation-invariant and stay trustworthy on unregistered frames. <strong>Scattering-angle bins</strong> re-index every pixel by its angular distance from the sun (Θ) instead of by where it sits in the frame; that is the quantity scattering theory makes predictions about, and unlike frame position it means the same thing across dates, times and sites, so it is what allows two datasets to be compared. Note that annuli near Θ=0° and Θ=180° cover far less sky than those near 90°, so read the n column beside the colour. Frames whose sidecar row is gated or unregistered keep their raw axis rather than borrowing another frame's heading, and the image-summary CSV carries yaw_offset_deg, yaw_source and registration_status so any figure can state how its frames were registered.</li>
-      <li><strong>Histogram table (collapsible)</strong> — export per-image histograms for any of hue, saturation, and value, in long format with a channel column.</li>
-      <li><strong>Imagery mode → 360°</strong> — switch to 360° for equirectangular, fisheye, or tiny-planet / azimuthal imagery and a projection panel opens directly below the Imagery mode selector. It exposes: an <strong>input projection</strong> (equirectangular, fisheye equidistant/equisolid, stereographic/tiny-planet, Lambert equal-area, equidistant azimuthal) with the matching <strong>solid-angle weighting</strong> so pixel counts don't bias means, medians, cluster percentages, histograms or colourfulness; an <strong>analysis frame</strong> choice — analyse natively in that projection, or <strong>convert to another projection first</strong> (e.g. Lambert equal-area for unbiased naive stats); a <strong>spatial mode</strong> (Cartesian x=azimuth/y=elevation, or <strong>polar</strong> with radial=elevation and angular=azimuth for disk frames); and a <strong>Convert &amp; export</strong> button that reprojects your queued images and downloads each as a 300 dpi PNG (tiny-planet figures, or to feed back in).</li>
-      <li><strong>Spatial structure (collapsible)</strong> — an X × Y grid (with an optional lock to each image's ratio for square cells) yields row/column colour profiles, a grid/tile table, per-cluster centroid and spatial spread, and <strong>Moran's I spatial autocorrelation</strong> computed per cell on any chosen channels or metrics (L*, C*ab, saturation, value, a*, b*, R, G, B, redness, CCT, colourfulness, RMS contrast, dark-channel).</li>
-      <li><strong>Visualization (collapsible)</strong> — enable per-image views and pick which to offer: Original image, Palette, Cluster-region image, Grid, Grid heatmap (coloured by a chosen channel/statistic with a legend), Row/column profile, H/S/V histogram, and Chromaticity (u′v′). Each opens from a dropdown on the result and downloads as a crisp PNG tagged at <strong>300 dpi</strong>. A heatmap-palette selector switches the ramp used by heatmaps and dataset grids (viridis default; cividis; blue–yellow diverging, centred at 0 for b*).</li>
-      <li><strong>Dataset visualizations</strong> — across the whole set: a summed hue/saturation/value histogram, an aggregate palette (all dominant colours combined, sorted by hue), and a metric-distribution view (histogram of any image-level metric or Moran's I value, with mean and median marked). With Spatial structure on, also <strong>dataset spatial composites</strong> — a mean composite grid, a variability (SD) grid, mean elevation and azimuth profiles, and a cluster-centroid density map — with vertical (horizon→zenith / fixed) and azimuth (none / brightest column / compass N / sun) registration for frames that aren't perfectly aligned. Downloads as 300 dpi PNG.</li>
-      <li><strong>Compare tab</strong> — beside Data / Visualization, always available: runs two-set ΔE2000 comparisons (matched on filename stems, with unmatched files reported) and flags outlier images in the current results.</li>
-      <li><strong>Outputs</strong> — cluster-level, image-level, and optional pixel-level, histogram, and spatial (profiles, grid) tables, each downloadable as CSV. Everything runs locally; nothing is uploaded.</li>
-    </ul>
+  <li><strong>Resolution</strong> sets the working size: each image is downsampled so its longest side is this many pixels. Higher is more detailed but slower.</li>
+  <li><strong>Clusters</strong> sets how many dominant colours k-means finds in each image (k-means++ start, fixed seed, so a run is reproducible; weighted when projection weighting is on).</li>
+  <li><strong>Colour spaces and statistics</strong> choose the columns in the CSVs and the summary table: RGB, HSV, LAB and LCH, each with mean, median, std dev, range and IQR. Hue is an angle, so it gets a circular mean and median (and circular variance). Hex codes are always in the clusters table. Column names follow SPACE_CHANNEL_STAT, e.g. HSV_V_median.</li>
+  <li><strong>Scene metrics</strong> are whole-image measures: colourfulness (how vivid), CCT (correlated colour temperature in kelvin; lower is warmer light), warm/cool/neutral (share of warm-hued, cool-hued and near-grey pixels), and in Full mode redness, RMS contrast, dark-channel haze, hue entropy, hue circular variance and chromaticity (u′, v′, duv).</li>
+  <li><strong>Image views</strong> are the per-image visualizations offered on each image card: original, palette, cluster regions, grid, H/S/V histogram, and in Full mode grid heatmap, row/column profile and chromaticity. Each downloads as a 300 dpi PNG.</li>
+  <li><strong>EXIF</strong> (GPS, date, camera) is read from JPEGs and from PNGs with an eXIf chunk, including cut-outs from Image Cutter.</li>
+</ul>
+
+<h4>Outputs</h4>
+<ul>
+  <li><strong>Clusters CSV</strong>: one row per colour cluster per image, with hex, coverage and the chosen colour spaces.</li>
+  <li><strong>Image summary CSV</strong>: one row per image with the chosen statistics and scene metrics. Useful for spotting outlier images.</li>
+  <li><strong>Grid CSV</strong> (when the grid view or spatial structure is on), and in Full mode optional histogram, pixel, row/column profile and scattering-angle tables.</li>
+</ul>
+
+<details><summary>Full mode: more options</summary>
+<ul>
+  <li><strong>Presets</strong> (Core, Full, Minimal) set the colour spaces, statistics and scene metrics in one click. Each group has an "all" box.</li>
+  <li><strong>Transparency</strong> defaults to opaque pixels only; compositing onto white, black or grey are alternatives.</li>
+  <li><strong>Histogram table</strong>: per-image histograms for hue, saturation and value, in long format with a channel column.</li>
+  <li><strong>Pixel table</strong>: one row per analysed pixel, optionally a seeded random 1-in-N sample to keep the file manageable. An estimate of rows, file size and memory is shown before you run.</li>
+  <li><strong>Spatial structure</strong>: an X × Y grid (optionally square cells locked to each image's ratio) gives row/column colour profiles, a grid table, per-cluster centroid and spatial spread, and Moran's I spatial autocorrelation on any chosen channels (L*, C*ab, saturation, value, a*, b*, R, G, B, redness, CCT, colourfulness, RMS contrast, dark-channel).</li>
+  <li><strong>Summary statistics</strong> can switch between image, cluster, pixel and spatial levels, pick any metric, and group by capture date.</li>
+  <li><strong>Dataset visualizations</strong> add chromaticity and, with spatial structure on, dataset composites: a mean composite grid, a variability grid, mean elevation and azimuth profiles and a cluster-centroid density map, with vertical and azimuth registration for frames that are not perfectly aligned. A ramp selector sets the colour ramp for heatmaps (viridis by default; cividis; a blue–yellow diverging ramp centred at 0 for b*).</li>
+  <li><strong>Compare tab</strong>: runs a two-set ΔE2000 comparison (files matched by filename stem, unmatched files reported) and flags outlier images in the current results.</li>
+</ul>
+</details>
+
+<details><summary>Full mode: 360° imagery</summary>
+<ul>
+  <li><strong>Imagery → 360°</strong> opens a projection panel for equirectangular, fisheye, or tiny-planet / azimuthal imagery. It sets the <strong>input projection</strong> (equirectangular, fisheye equidistant / equisolid, stereographic / tiny-planet, Lambert equal-area, azimuthal equidistant) with matching <strong>solid-angle weighting</strong>, so pixel counts do not bias means, medians, cluster percentages, histograms or colourfulness.</li>
+  <li><strong>Frame</strong>: analyse natively in that projection, or <strong>convert first</strong> (for example to Lambert equal-area for unbiased naive statistics). The converted images can be downloaded as a ZIP.</li>
+  <li><strong>Spatial</strong>: Cartesian (x = azimuth, y = elevation) or <strong>polar</strong> (rings = elevation, wedges = azimuth) for disk frames.</li>
+  <li><strong>Geometry sidecar (SunSync 360)</strong>: consumer 360 cameras do not record which way they pointed. Load the geometry CSV that SunSync 360 exports and each frame gains a heading, joined on filename stem; the join is reported before you run. <strong>Register azimuth to true north</strong> rotates the sampling lattice so column 0 is north (column profiles, grid, Moran's I and cluster centroids change; row profiles do not, because elevation profiles are rotation-invariant). <strong>Scattering-angle bins</strong> re-index every pixel by its angular distance from the sun (Θ), which means the same thing across dates, times and sites. Annuli near Θ = 0° and 180° cover far less sky than those near 90°, so read the n column. Frames whose sidecar row is gated or unregistered keep their raw axis, and the image summary CSV records yaw_offset_deg, yaw_source and registration_status.</li>
+</ul>
+</details>
   </div>
 </div></div>
 
