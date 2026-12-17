@@ -5831,7 +5831,10 @@ function downloadClusterCSV() {
   if (includeLab) header.push('LAB_L', 'LAB_A', 'LAB_B', 'LCH_L', 'LCH_C', 'LCH_H');
   header.push('percentage', 'pixel_count');
   if (includeSpatial) header.push('centroid_x', 'centroid_y', 'centroid_x_rel', 'centroid_y_rel', 'spatial_spread_rel');
-  header.push('cct', 'u_prime', 'v_prime', 'duv');
+  // per-cluster colour temperature and chromaticity follow the scene-metric boxes
+  const mSel = readColSel().metrics, withCct = mSel.includes('cct'), withUv = mSel.includes('chromaticity');
+  if (withCct) header.push('cct');
+  if (withUv) header.push('u_prime', 'v_prime', 'duv');
 
   const rows = [];
   for (const r of window._results) {
@@ -5841,7 +5844,8 @@ function downloadClusterCSV() {
       if (includeLab) row.push(c.lab_l, c.lab_a, c.lab_b, c.lab_l, c.lch_c, c.lch_h);
       row.push(c.percentage, c.pixel_count);
       if (includeSpatial) row.push(c.centroid_x ?? '', c.centroid_y ?? '', c.centroid_x_rel ?? '', c.centroid_y_rel ?? '', c.spatial_spread_rel ?? '');
-      row.push(c.cct ?? '', c.u_prime ?? '', c.v_prime ?? '', c.duv ?? '');
+      if (withCct) row.push(c.cct ?? '');
+      if (withUv) row.push(c.u_prime ?? '', c.v_prime ?? '', c.duv ?? '');
       rows.push(row);
     }
   }
@@ -5948,9 +5952,11 @@ function downloadPixelCSV() {
 
 function downloadProfilesCSV() {
   const header = ['image_id', 'filename', 'axis', 'index', 'n', 'hex',
-    'RGB_R_mean', 'RGB_G_mean', 'RGB_B_mean', 'HSV_H_mean', 'HSV_S_mean', 'HSV_V_mean',
-    'LAB_L_mean', 'LAB_A_mean', 'LAB_B_mean', 'LCH_L_mean', 'LCH_C_mean', 'LCH_H_mean'];
-  const row = (r, axis, o) => [r.id, r.filename, axis, o.index, o.n, o.hex, o.mean_r, o.mean_g, o.mean_b, o.hue, o.saturation, o.value, o.lightness, o.lab_a, o.lab_b, o.lightness, o.chroma, o.lch_h];
+    'RGB_R_mean', 'RGB_G_mean', 'RGB_B_mean', 'HSV_H_mean', 'HSV_S_mean', 'HSV_V_mean'];
+  const includeLab = labSelected();   // LAB/LCH columns follow the LAB/LCH colour-space boxes
+  if (includeLab) header.push('LAB_L_mean', 'LAB_A_mean', 'LAB_B_mean', 'LCH_L_mean', 'LCH_C_mean', 'LCH_H_mean');
+  const row = (r, axis, o) => [r.id, r.filename, axis, o.index, o.n, o.hex, o.mean_r, o.mean_g, o.mean_b, o.hue, o.saturation, o.value,
+    ...(includeLab ? [o.lightness, o.lab_a, o.lab_b, o.lightness, o.chroma, o.lch_h] : [])];
   const rows = [];
   for (const r of window._results) {
     if (!r.spatial) continue;
@@ -6000,12 +6006,14 @@ function downloadScatterCSV() {
 
 function downloadGridCSV() {
   const header = ['image_id', 'filename', 'grid_x', 'grid_y', 'cell_x', 'cell_y', 'n', 'hex',
-    'RGB_R_mean', 'RGB_G_mean', 'RGB_B_mean', 'HSV_H_mean', 'HSV_S_mean', 'HSV_V_mean',
-    'LAB_L_mean', 'LAB_A_mean', 'LAB_B_mean', 'LCH_L_mean', 'LCH_C_mean', 'LCH_H_mean'];
+    'RGB_R_mean', 'RGB_G_mean', 'RGB_B_mean', 'HSV_H_mean', 'HSV_S_mean', 'HSV_V_mean'];
+  const includeLab = labSelected();   // LAB/LCH columns follow the LAB/LCH colour-space boxes
+  if (includeLab) header.push('LAB_L_mean', 'LAB_A_mean', 'LAB_B_mean', 'LCH_L_mean', 'LCH_C_mean', 'LCH_H_mean');
   const rows = [];
   for (const r of window._results) {
     if (!r.spatial) continue;
-    for (const o of r.spatial.grid) rows.push([r.id, r.filename, r.spatial.gridX, r.spatial.gridY, o.cell_x, o.cell_y, o.n, o.hex, o.mean_r, o.mean_g, o.mean_b, o.hue, o.saturation, o.value, o.lightness, o.lab_a, o.lab_b, o.lightness, o.chroma, o.lch_h]);
+    for (const o of r.spatial.grid) rows.push([r.id, r.filename, r.spatial.gridX, r.spatial.gridY, o.cell_x, o.cell_y, o.n, o.hex, o.mean_r, o.mean_g, o.mean_b, o.hue, o.saturation, o.value,
+      ...(includeLab ? [o.lightness, o.lab_a, o.lab_b, o.lightness, o.chroma, o.lch_h] : [])]);
   }
   if (!rows.length) { setStatus('No spatial data — enable "Spatial structure" before analyzing.', 'warning'); return; }
   downloadCSVText(buildCSV(header, rows), `colour_grid_${todayStamp()}.csv`);
