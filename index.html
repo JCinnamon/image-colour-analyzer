@@ -666,6 +666,9 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
 #vomSplitMenu button.cur{font-weight:600}
 #vomSplitMenu button span{display:block;font-size:.72rem;color:var(--text-muted);margin-top:.1rem}
 /*__VOM_PROJBAR_END__*/
+.basic-bar{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;padding:.45rem .7rem;margin-bottom:.7rem;border:1px solid var(--accent);border-radius:8px;background:var(--accent-light)}
+body.basic .adv-opt{display:none !important}
+.vc-link{font-size:.8rem;margin-top:.45rem}
 </style>
   <script data-goatcounter="https://jcinnamon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -710,6 +713,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
     </div>
     <input type="file" id="fileInput" multiple accept="image/*" style="display:none">
     <input type="file" id="folderInput" webkitdirectory style="display:none">
+    <div class="vc-link"><a href="#" onclick="event.preventDefault();openVisualCoderLibrary()">Open your Visual Coder library</a> <span class="hint" style="margin:0">— adds the images you loaded in <a href="https://www.jonathancinnamon.com/visual-coder/" target="_blank" rel="noopener">Visual Coder</a> in this browser (videos are skipped)</span></div>
     <div class="file-pill-row" id="filePills"></div>
     <div id="preflight"></div>
     <div id="pfModal"></div>
@@ -724,9 +728,13 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
   <!-- Configuration -->
   <div class="card">
     <div class="card-title">Configuration</div>
+    <div class="basic-bar">
+      <label style="margin:0;font-weight:700"><input type="checkbox" id="basicMode" onchange="setBasicMode(this.checked)"> Basic mode</label>
+      <span class="hint" style="margin:0">Standard photos, medium resolution, 5 colour clusters, HSV mean and median. Hides the advanced options; untick to see everything.</span>
+    </div>
     <div class="form-grid">
 
-      <div class="field full-width">
+      <div class="field full-width adv-opt">
         <label for="imageryMode" style="font-weight:700">Imagery mode</label>
         <select id="imageryMode" onchange="updateModeUI()">
           <option value="standard" selected>Standard (flat photo) — no projection weighting</option>
@@ -735,7 +743,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
         <div class="hint">Choose 360° for equirectangular, fisheye, or tiny-planet / azimuthal imagery to enable solid-angle weighting, projection conversion, and polar spatial analysis.</div>
       </div>
 
-      <div class="field full-width">
+      <div class="field full-width adv-opt">
       <details class="cfg-sec" id="sec360" style="display:none;border:1px solid var(--accent);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
                 <summary style="cursor:pointer;font-weight:600">360° imagery — projection, weighting &amp; conversion</summary>
                 <div style="margin-top:.5rem;display:flex;gap:.9rem;flex-wrap:wrap;align-items:flex-start">
@@ -864,7 +872,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
         <div class="hint">K-means clustering (k-means++ init, fixed seed for reproducibility)</div>
       </div>
 
-      <div class="field">
+      <div class="field adv-opt">
         <label for="transparencyBg">Transparency Handling</label>
         <select id="transparencyBg">
           <option value="none" selected>Opaque pixels only</option>
@@ -876,7 +884,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
       </div>
 
       <div class="field full-width">
-        <details class="cfg-sec" open style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
+        <details class="cfg-sec adv-opt" open style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
           <summary style="cursor:pointer;font-weight:600">Columns — colour spaces, statistics &amp; scene metrics</summary>
           <div style="margin-top:.55rem;display:flex;flex-direction:column;gap:.5rem">
             <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Presets:</span>
@@ -918,7 +926,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
           </div>
         </details>
 
-        <details class="cfg-sec" style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
+        <details class="cfg-sec adv-opt" style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
           <summary style="cursor:pointer;font-weight:600">Histogram table</summary>
           <div style="margin-top:.55rem;display:flex;flex-direction:column;gap:.45rem">
             <label style="margin:0"><input type="checkbox" id="includeHistogram" onchange="toggleOpt()"> Export per-image histogram table (CSV)</label>
@@ -931,7 +939,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
           </div>
         </details>
 
-        <details class="cfg-sec" style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
+        <details class="cfg-sec adv-opt" style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
           <summary style="cursor:pointer;font-weight:600">Pixel-level table</summary>
           <div style="margin-top:.55rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <label style="min-width:230px;margin:0"><input type="checkbox" id="includePixel" onchange="toggleOpt()"> Pixel-level table (large!)</label>
@@ -941,7 +949,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
           </div>
         </details>
 
-        <details class="cfg-sec" style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
+        <details class="cfg-sec adv-opt" style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
           <summary style="cursor:pointer;font-weight:600">Spatial structure</summary>
           <div style="margin-top:.55rem;display:flex;flex-direction:column;gap:.45rem">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -2978,6 +2986,7 @@ function statsLevelsAvailable(opts) {
 function statsMetricDefs(level) {
   const labSel = labSelected();
   if (level === 'image') return [['HSV_H_mean', 'Hue mean°'], ['HSV_S_mean', 'Sat mean'], ['HSV_V_mean', 'Value mean'],
+    ['HSV_H_median', 'Hue median°'], ['HSV_S_median', 'Sat median'], ['HSV_V_median', 'Value median'],
     ['LAB_L_mean', 'L* mean'], ['LAB_A_mean', 'a* mean'], ['LAB_B_mean', 'b* mean'], ['LCH_C_mean', 'C*ab mean'],
     ['colourfulness', 'Colourfulness'], ['redness', 'Redness'], ['cct', 'CCT'], ['rms_contrast', 'RMS contrast'],
     ['dark_channel', 'Dark-channel'], ['warm_pct', 'Warm %'], ['cool_pct', 'Cool %'], ['neutral_pct', 'Neutral %'],
@@ -2995,6 +3004,7 @@ function statsMetricDefs(level) {
 function statsDefaultMetrics(level) {
   const def = { image: ['HSV_S_mean', 'HSV_V_mean', 'LAB_B_mean', 'colourfulness', 'redness', 'cool_pct'],
     cluster: ['hue', 'saturation', 'value', 'percentage'], pixel: ['h', 's', 'v'], spatial: null };
+  if (isBasicMode()) def.image = ['HSV_H_mean', 'HSV_S_mean', 'HSV_V_mean', 'HSV_H_median', 'HSV_S_median', 'HSV_V_median'];
   const all = statsMetricDefs(level).map(d => d[0]), d = def[level];
   return new Set(d ? d.filter(k => all.includes(k)) : all);
 }
@@ -3021,6 +3031,20 @@ function _descr(a) {
   const sd = Math.sqrt(a.reduce((t, v) => t + (v - mean) * (v - mean), 0) / n);
   return { n, mean, median, sd, min: s[0], max: s[n - 1] };
 }
+// Hue is an angle: average it on the circle so 350° and 10° give 0°, not 180°
+const HUE_KEYS = new Set(['HSV_H_mean', 'HSV_H_median', 'hue', 'h']);
+function _descrHue(a) {
+  if (!a.length) return null;
+  const n = a.length, rad = Math.PI / 180;
+  let C = 0, S = 0; for (const v of a) { C += Math.cos(v * rad); S += Math.sin(v * rad); }
+  const R = Math.sqrt(C * C + S * S) / n;
+  const mean = ((Math.atan2(S, C) / rad) + 360) % 360;
+  const sh = a.map(v => ((v - mean + 540) % 360) - 180).sort((x, y) => x - y);
+  const med = n % 2 ? sh[(n - 1) / 2] : (sh[n / 2 - 1] + sh[n / 2]) / 2;
+  const sd = R > 0 ? Math.sqrt(-2 * Math.log(Math.min(1, R))) / rad : 180;
+  const s = a.slice().sort((x, y) => x - y);
+  return { n, mean, median: (mean + med + 360) % 360, sd, min: s[0], max: s[n - 1] };
+}
 function _fmt(v) { if (v == null) return '–'; const a = Math.abs(v); return (a >= 1000) ? Math.round(v) : (a >= 100 ? Math.round(v * 10) / 10 : Math.round(v * 1000) / 1000); }
 function statsControlsHtml(opts) {
   const levels = statsLevelsAvailable(opts);
@@ -3045,7 +3069,7 @@ function renderStatsTables() {
   for (const gname of Object.keys(groups)) {
     const recs = groups[gname];
     html += `<div class="stats-table-wrap"><div class="stats-table-title">${lv[0].toUpperCase() + lv.slice(1)} level — ${escapeHtml(gname)}</div><table class="stats-table"><thead><tr><th>Metric</th><th>n</th><th>mean</th><th>median</th><th>SD</th><th>min</th><th>max</th></tr></thead><tbody>`;
-    for (const [key, lbl] of metrics) { const d = _descr(_statsValues(lv, key, recs));
+    for (const [key, lbl] of metrics) { const vals = _statsValues(lv, key, recs), d = HUE_KEYS.has(key) ? _descrHue(vals) : _descr(vals);
       html += `<tr><td>${lbl}</td>` + (d ? `<td>${d.n}</td><td>${_fmt(d.mean)}</td><td>${_fmt(d.median)}</td><td>${_fmt(d.sd)}</td><td>${_fmt(d.min)}</td><td>${_fmt(d.max)}</td>` : '<td colspan="6" class="muted">no data</td>') + `</tr>`; }
     html += '</tbody></table></div>';
   }
@@ -5379,6 +5403,60 @@ function readAnalysisPlan() {
   const spatialMode = (document.getElementById('spatialMode') || {}).value || 'cartesian';
   return { mode: '360', projection: input, convert, spatialMode };
 }
+// ---- Basic mode: a simple setup for classes; hides the advanced options ----
+function isBasicMode() { return document.body.classList.contains('basic'); }
+function setBasicMode(on, quiet) {
+  document.body.classList.toggle('basic', !!on);
+  const cb = document.getElementById('basicMode'); if (cb) cb.checked = !!on;
+  try { localStorage.setItem('bia-basic-mode', on ? '1' : '0'); } catch (e) {}
+  if (!on) return;
+  const setv = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setv('imageryMode', 'standard'); setv('precision', '100'); setv('numClusters', '5'); setv('transparencyBg', 'none');
+  ['includeHistogram', 'includePixel', 'includeSpatial'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+  document.querySelectorAll('.colSpace').forEach(el => { if (el.value === 'HSV') el.checked = true; });
+  document.querySelectorAll('.colStat').forEach(el => { if (el.value === 'mean' || el.value === 'median') el.checked = true; });
+  try { if (window._statsState) window._statsState.metrics.image = null; } catch (e) {}
+  try { updateModeUI(); } catch (e) {}
+  try { toggleOpt(); } catch (e) {}
+  try { updatePixelEstimate(); } catch (e) {}
+  if (!quiet) { try { renderStatsControls(); renderStatsTables(); } catch (e) {} }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  let on = false; try { on = localStorage.getItem('bia-basic-mode') === '1'; } catch (e) {}
+  if (on) setBasicMode(true, true);
+});
+
+// ---- Read images from Visual Coder's library (same site, same browser). Read-only. ----
+async function openVisualCoderLibrary() {
+  try {
+    if (indexedDB.databases) {
+      const dbs = await indexedDB.databases();
+      if (!dbs.some(d => d.name === 'visualCoderDB')) { alert('No Visual Coder library was found in this browser. Open Visual Coder on this site, add your images to its Library, then come back.'); return; }
+    }
+    const db = await new Promise((res, rej) => {
+      const r = indexedDB.open('visualCoderDB');
+      r.onupgradeneeded = () => { r.transaction.abort(); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error || new Error('could not open'));
+    });
+    if (!db.objectStoreNames.contains('media') || !db.objectStoreNames.contains('meta')) { db.close(); alert('The Visual Coder library in this browser is empty.'); return; }
+    const get = (store, key) => new Promise((res, rej) => { const q = db.transaction(store, 'readonly').objectStore(store).get(key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    const proj = await get('meta', 'project');
+    const items = ((proj && proj.items) || []).filter(i => i.type === 'image');
+    if (!items.length) { db.close(); alert('Your Visual Coder library has no images yet.'); return; }
+    const files = [];
+    for (const it of items) {
+      const m = await get('media', it.id);
+      if (m && m.blob) files.push(new File([m.blob], it.name || (it.id + '.jpg'), { type: m.blob.type || 'image/jpeg' }));
+    }
+    db.close();
+    addFiles(files);
+    log(`Added ${files.length} image(s) from Visual Coder${proj && proj.name ? ' project "' + proj.name + '"' : ''}`);
+  } catch (e) {
+    if (e && e.name === 'AbortError') alert('No Visual Coder library was found in this browser.');
+    else alert('Could not read the Visual Coder library: ' + (e && e.message ? e.message : e));
+  }
+}
+
 function updateModeUI() {
   const on = imageryMode() === '360';
   const sec = document.getElementById('sec360');
