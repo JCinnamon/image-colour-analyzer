@@ -5871,12 +5871,14 @@ function downloadImageCSV() {
   metricSel.forEach(mk => (METRIC_COLS[mk] || []).forEach(k => metricKeys.push(k)));
   const moransKeys = (includeSpatial && sample.morans) ? Object.keys(sample.morans).map(c => 'morans_i_' + c) : [];
 
+  // geometry provenance from the SunSync 360 sidecar, so any figure built from this file can
+  // state how its frames were registered. Only for a run made in 360° mode: it means nothing for flat photos.
+  const is360 = !!(window._lastRender && window._lastRender.opts && window._lastRender.opts.mode === '360');
+  const GEOM_COLS = ['yaw_offset_deg', 'yaw_source', 'registration_status', 'elev_residual_deg',
+    'solar_elevation_deg', 'solar_azimuth_deg', 'air_mass'];
   const idCols = ['image_id', 'filename', 'source', 'width', 'height', 'analyzed_pixels', 'opaque_pct',
     'exif_datetime', 'gps_lat', 'gps_lon', 'gps_alt', 'camera_make', 'camera_model', 'orientation',
-    // geometry provenance from the SunSync 360 sidecar — blank when none was loaded,
-    // so any figure built from this file can state how its frames were registered
-    'yaw_offset_deg', 'yaw_source', 'registration_status', 'elev_residual_deg',
-    'solar_elevation_deg', 'solar_azimuth_deg', 'air_mass'];
+    ...(is360 ? GEOM_COLS : [])];
   const header = [...idCols, ...colourKeys.map(k => k[0]), ...metricKeys, ...moransKeys];
 
   const rows = window._results.map(r => {
@@ -5888,11 +5890,13 @@ function downloadImageCSV() {
       r.id, r.filename, r.source, r.width, r.height, m.analyzed_pixels, m.opaque_pct,
       r.exif.datetime ?? '', r.exif.gps_lat ?? '', r.exif.gps_lon ?? '', r.exif.gps_alt ?? '',
       r.exif.make ?? '', r.exif.model ?? '', r.exif.orientation ?? '',
-      r.azOffset ?? '', (r.geom && r.geom.yawSource) || '', (r.geom && r.geom.status) || '',
-      (r.geom && r.geom.resid != null) ? r.geom.resid : '',
-      (r.geom && r.geom.solarEl != null) ? r.geom.solarEl : '',
-      (r.geom && r.geom.solarAz != null) ? r.geom.solarAz : '',
-      (r.geom && r.geom.airMass != null) ? r.geom.airMass : '',
+      ...(is360 ? [
+        r.azOffset ?? '', (r.geom && r.geom.yawSource) || '', (r.geom && r.geom.status) || '',
+        (r.geom && r.geom.resid != null) ? r.geom.resid : '',
+        (r.geom && r.geom.solarEl != null) ? r.geom.solarEl : '',
+        (r.geom && r.geom.solarAz != null) ? r.geom.solarAz : '',
+        (r.geom && r.geom.airMass != null) ? r.geom.airMass : '',
+      ] : []),
       ...colour, ...met, ...mor,
     ];
   });
