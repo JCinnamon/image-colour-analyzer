@@ -668,6 +668,7 @@ details.image-card-d[open]>summary::before{content:'\25BC'}
 /*__VOM_PROJBAR_END__*/
 .basic-bar{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;padding:.45rem .7rem;margin-bottom:.7rem;border:1px solid var(--accent);border-radius:8px;background:var(--accent-light)}
 body.basic .adv-opt{display:none !important}
+body:not(.basic) .basic-only{display:none !important}
 .vc-link{font-size:.8rem;margin-top:.45rem}
 </style>
   <script data-goatcounter="https://jcinnamon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -730,7 +731,7 @@ body.basic .adv-opt{display:none !important}
     <div class="card-title">Configuration</div>
     <div class="basic-bar">
       <label style="margin:0;font-weight:700"><input type="checkbox" id="basicMode" onchange="setBasicMode(this.checked)"> Basic mode</label>
-      <span class="hint" style="margin:0">Standard photos, medium resolution, 5 colour clusters, HSV mean and median. Hides the advanced options; untick to see everything.</span>
+      <span class="hint" style="margin:0">Shows only the main choices: resolution, number of clusters, colour spaces (RGB, HSV, hex), statistics, three scene metrics and five image views. Untick to see every option.</span>
     </div>
     <div class="form-grid">
 
@@ -842,12 +843,12 @@ body.basic .adv-opt{display:none !important}
       <div class="field">
         <label for="precision">Analysis resolution</label>
         <select id="precision" onchange="updatePixelEstimate()">
-          <option value="50">Very Low (50px) — Fastest</option>
+          <option value="50" class="adv-opt">Very Low (50px) — Fastest</option>
           <option value="75">Low (75px) — Fast</option>
           <option value="100" selected>Medium (100px) — Balanced</option>
           <option value="150">High (150px) — Detailed</option>
-          <option value="200">Very High (200px) — Most Detailed</option>
-          <option value="400">Ultra (400px) — Slowest</option>
+          <option value="200" class="adv-opt">Very High (200px) — Most Detailed</option>
+          <option value="400" class="adv-opt">Ultra (400px) — Slowest</option>
         </select>
         <div class="hint">Images are downsampled to this maximum dimension before analysis</div>
       </div>
@@ -884,23 +885,23 @@ body.basic .adv-opt{display:none !important}
       </div>
 
       <div class="field full-width">
-        <details class="cfg-sec adv-opt" open style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
+        <details class="cfg-sec" open style="border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;margin-bottom:.55rem">
           <summary style="cursor:pointer;font-weight:600">Columns — colour spaces, statistics &amp; scene metrics</summary>
           <div style="margin-top:.55rem;display:flex;flex-direction:column;gap:.5rem">
-            <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Presets:</span>
+            <div class="cfg-row adv-opt"><span class="hint" style="margin:0;min-width:96px">Presets:</span>
               <button type="button" class="btn btn-outline btn-sm" onclick="applyPreset('core', this)">Core</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="applyPreset('full', this)">Full</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="applyPreset('minimal', this)">Minimal</button>
             </div>
             <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Colour spaces:</span>
-              <label class="allbox"><input type="checkbox" id="allColSpace" onchange="toggleAll('colSpace', this)" checked> all</label>
+              <label class="allbox adv-opt"><input type="checkbox" id="allColSpace" onchange="toggleAll('colSpace', this)" checked> all</label>
               <label><input type="checkbox" class="colSpace" value="RGB" checked> RGB</label>
               <label><input type="checkbox" class="colSpace" value="HSV" checked> HSV</label>
-              <label><input type="checkbox" class="colSpace" value="LAB" checked> LAB</label>
-              <label><input type="checkbox" class="colSpace" value="LCH" checked> LCH</label>
+              <label class="adv-opt"><input type="checkbox" class="colSpace" value="LAB" checked> LAB</label>
+              <label class="adv-opt"><input type="checkbox" class="colSpace" value="LCH" checked> LCH</label>
             </div>
             <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Statistics:</span>
-              <label class="allbox"><input type="checkbox" id="allColStat" onchange="toggleAll('colStat', this)"> all</label>
+              <label class="allbox adv-opt"><input type="checkbox" id="allColStat" onchange="toggleAll('colStat', this)"> all</label>
               <label><input type="checkbox" class="colStat" value="mean" checked> mean</label>
               <label><input type="checkbox" class="colStat" value="median" checked> median</label>
               <label><input type="checkbox" class="colStat" value="std"> std dev</label>
@@ -908,20 +909,20 @@ body.basic .adv-opt{display:none !important}
               <label><input type="checkbox" class="colStat" value="iqr"> IQR</label>
             </div>
             <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Scene metrics:</span>
-              <label class="allbox"><input type="checkbox" id="allColMetric" onchange="toggleAll('colMetric', this)"> all</label>
+              <label class="allbox adv-opt"><input type="checkbox" id="allColMetric" onchange="toggleAll('colMetric', this)"> all</label>
               <label><input type="checkbox" class="colMetric" value="colourfulness" checked> colourfulness</label>
-              <label><input type="checkbox" class="colMetric" value="redness" checked> redness</label>
+              <label class="adv-opt"><input type="checkbox" class="colMetric" value="redness" checked> redness</label>
               <label><input type="checkbox" class="colMetric" value="cct" checked> CCT</label>
-              <label><input type="checkbox" class="colMetric" value="rms_contrast"> RMS contrast</label>
-              <label><input type="checkbox" class="colMetric" value="dark_channel"> dark-channel</label>
+              <label class="adv-opt"><input type="checkbox" class="colMetric" value="rms_contrast"> RMS contrast</label>
+              <label class="adv-opt"><input type="checkbox" class="colMetric" value="dark_channel"> dark-channel</label>
               <label><input type="checkbox" class="colMetric" value="warm_pct" checked> warm/cool/neutral</label>
-              <label><input type="checkbox" class="colMetric" value="hue_entropy" checked> hue entropy</label>
-              <label><input type="checkbox" class="colMetric" value="hue_circular_variance"> hue circular variance</label>
-              <label><input type="checkbox" class="colMetric" value="chromaticity" checked> u&prime;/v&prime; + duv</label>
+              <label class="adv-opt"><input type="checkbox" class="colMetric" value="hue_entropy" checked> hue entropy</label>
+              <label class="adv-opt"><input type="checkbox" class="colMetric" value="hue_circular_variance"> hue circular variance</label>
+              <label class="adv-opt"><input type="checkbox" class="colMetric" value="chromaticity" checked> u&prime;/v&prime; + duv</label>
             </div>
             <div class="cfg-row" style="border-top:1px solid var(--border);padding-top:.45rem">
               <label><input type="checkbox" id="includeExif" checked> Extract EXIF (GPS, date, camera)</label>
-              <span class="hint" style="margin:0">LAB/LCH raw values in the cluster &amp; pixel tables follow the LAB/LCH space toggles above.</span>
+              <span class="hint adv-opt" style="margin:0">LAB/LCH raw values in the cluster &amp; pixel tables follow the LAB/LCH space toggles above.</span><span class="hint basic-only" style="margin:0">Hex codes are always included in the colour cluster table.</span>
             </div>
           </div>
         </details>
@@ -987,15 +988,15 @@ body.basic .adv-opt{display:none !important}
           <div style="margin-top:.55rem;display:flex;flex-direction:column;gap:.45rem">
             <label><input type="checkbox" id="includeViz" checked onchange="toggleOpt()"> Enable per-image visualizations</label>
             <div class="cfg-row"><span class="hint" style="margin:0;min-width:96px">Views:</span>
-              <label class="allbox"><input type="checkbox" id="allVizType" onchange="toggleAll('vizType', this)" checked> all</label>
+              <label class="allbox adv-opt"><input type="checkbox" id="allVizType" onchange="toggleAll('vizType', this)" checked> all</label>
               <label><input type="checkbox" class="vizType" value="original" checked> Original</label>
               <label><input type="checkbox" class="vizType" value="palette" checked> Palette</label>
               <label><input type="checkbox" class="vizType" value="cluster" checked> Cluster-region</label>
-              <label><input type="checkbox" class="vizType" value="grid" checked> Grid</label>
-              <label><input type="checkbox" class="vizType" value="gridheat" checked> Grid heatmap</label>
-              <label><input type="checkbox" class="vizType" value="profiles" checked> Row/col profile</label>
+              <label><input type="checkbox" class="vizType" value="grid" checked onchange="basicSyncGrid()"> Grid</label>
+              <label class="adv-opt"><input type="checkbox" class="vizType" value="gridheat" checked> Grid heatmap</label>
+              <label class="adv-opt"><input type="checkbox" class="vizType" value="profiles" checked> Row/col profile</label>
               <label><input type="checkbox" class="vizType" value="hist" checked> Histogram</label>
-              <label><input type="checkbox" class="vizType" value="chroma"> Chromaticity (u&prime;v&prime;)</label>
+              <label class="adv-opt"><input type="checkbox" class="vizType" value="chroma"> Chromaticity (u&prime;v&prime;)</label>
             </div>
           </div>
         </details>
@@ -5405,16 +5406,26 @@ function readAnalysisPlan() {
 }
 // ---- Basic mode: a simple setup for classes; hides the advanced options ----
 function isBasicMode() { return document.body.classList.contains('basic'); }
+function basicSyncGrid() {
+  if (!isBasicMode()) return;
+  const g = document.querySelector('.vizType[value="grid"]'), sp = document.getElementById('includeSpatial');
+  if (g && sp) { sp.checked = g.checked; try { toggleOpt(); } catch (e) {} }
+}
 function setBasicMode(on, quiet) {
   document.body.classList.toggle('basic', !!on);
   const cb = document.getElementById('basicMode'); if (cb) cb.checked = !!on;
   try { localStorage.setItem('bia-basic-mode', on ? '1' : '0'); } catch (e) {}
+  document.querySelectorAll('#precision option.adv-opt').forEach(o => { o.disabled = !!on; });
   if (!on) return;
   const setv = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-  setv('imageryMode', 'standard'); setv('precision', '100'); setv('numClusters', '5'); setv('transparencyBg', 'none');
-  ['includeHistogram', 'includePixel', 'includeSpatial'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
-  document.querySelectorAll('.colSpace').forEach(el => { if (el.value === 'HSV') el.checked = true; });
-  document.querySelectorAll('.colStat').forEach(el => { if (el.value === 'mean' || el.value === 'median') el.checked = true; });
+  setv('imageryMode', 'standard'); setv('transparencyBg', 'none');
+  const pr = document.getElementById('precision'); if (pr && !['75', '100', '150'].includes(pr.value)) pr.value = '100';
+  const nc = document.getElementById('numClusters'); if (nc && nc.value === '0') nc.value = '5';
+  // whatever is hidden in Basic mode is switched off, so the CSVs match what students can see
+  document.querySelectorAll('.adv-opt input[type=checkbox], input.adv-opt').forEach(el => { if (!el.id || !/^all/.test(el.id)) el.checked = false; });
+  ['includeHistogram', 'includePixel'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+  const vz = document.getElementById('includeViz'); if (vz) vz.checked = true;
+  basicSyncGrid();
   try { if (window._statsState) window._statsState.metrics.image = null; } catch (e) {}
   try { updateModeUI(); } catch (e) {}
   try { toggleOpt(); } catch (e) {}
